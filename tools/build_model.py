@@ -3,7 +3,7 @@
     git clone https://github.com/Kevin-Mattheus-Moerman/BodyParts3D
     pip install numpy trimesh fast-simplification scipy networkx
     python tools/build_model.py path/to/BodyParts3D/assets/BodyParts3D_data body.raw.glb
-    npx gltfpack -i body.raw.glb -o public/model/body.glb -cc -kn -km -vp 14 -vn 8
+    then tools/bake_shade.py, which adds the light and says how to pack the file
 
 Every muscle in src/data/muscles.ts becomes one named node, so the site can
 light it up by id. Everything else is grouped into bone, tendon and other.

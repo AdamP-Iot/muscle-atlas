@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { BodyMap } from '../body/BodyMap';
 import type { MuscleId } from '../data/types';
 import { useContent, useT } from '../i18n';
-import { useReducedMotion } from '../lib/hooks';
-import type { Layer } from './anatomy';
-import type { Viewer } from './viewer';
+import { useMedia, useReducedMotion } from '../lib/hooks';
+import type { Tone, Viewer } from './viewer';
 
 type Status = 'loading' | 'ready' | 'flat';
-const LAYERS: Layer[] = ['surface', 'deep', 'bones'];
+const LAYERS = [['surface', 0], ['deep', .5], ['bones', 1]] as const;
 const SIDES = [['front', 0], ['side', 90], ['back', 180]] as const;
 
 const facing = (a: number) => {
@@ -15,26 +14,39 @@ const facing = (a: number) => {
   return x < 40 ? 'front' : x > 140 ? 'back' : x > 60 && x < 120 ? 'side' : '';
 };
 
-export function Stage({ selected, onSelect, onDetails }: { selected: MuscleId[]; onSelect(id: MuscleId): void; onDetails(): void }) {
+/** Lets a link in the list light up its muscle on the body. */
+export const hint = { show: (_: MuscleId | null) => {} };
+
+export function Stage({ selected, tones, onSelect, onDetails }: {
+  selected: MuscleId[];
+  /** The muscles an open exercise works. */
+  tones?: Partial<Record<MuscleId, Tone>>;
+  onSelect(id: MuscleId): void;
+  onDetails(): void;
+}) {
   const t = useT();
   const { MUSCLE_BY_ID } = useContent();
   const still = useReducedMotion();
+  const wide = useMedia('(min-width: 60rem)');
   const canvas = useRef<HTMLCanvasElement>(null);
+  const label = useRef<HTMLParagraphElement>(null);
+  const line = useRef<SVGLineElement>(null);
   const viewer = useRef<Viewer | null>(null);
   const select = useRef(onSelect);
   select.current = onSelect;
   const [status, setStatus] = useState<Status>('loading');
   const [share, setShare] = useState(0);
-  const [layer, setLayer] = useState<Layer>('surface');
+  const [peel, setPeel] = useState(0);
   const [side, setSide] = useState('front');
   const [tip, setTip] = useState<{ id: MuscleId; x: number; y: number } | null>(null);
-  const live = useRef({ selected, layer });
-  live.current = { selected, layer };
+  const state = { selected: tones ? [] : selected, tones, peel: tones ? 0 : peel, room: wide ? (tones ? .4 : .58) : 1 };
+  const live = useRef(state);
+  live.current = state;
 
   useEffect(() => {
     let gone = false;
     const root = document.documentElement;
-    const isDark = () => root.dataset.theme === 'dark';
+    const isDark = () => root.dataset.theme !== 'light';
     const themes = new MutationObserver(() => viewer.current?.theme(isDark()));
     themes.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     void (async () => {
@@ -50,9 +62,22 @@ export function Stage({ selected, onSelect, onDetails }: { selected: MuscleId[];
           onHover: (id, x, y) => setTip(id && { id, x, y }),
           onSelect: (id) => select.current(id),
           onFacing: (a) => setSide(facing(a)),
+          onAnchor: (x, y, on) => {
+            const box = label.current;
+            if (!box || !line.current) return;
+            const h = canvas.current!.clientHeight, w = canvas.current!.clientWidth * (live.current.room ?? 1);
+            const left = Math.max(20, Math.min(w * .08, 90)), top = Math.max(150, Math.min(h * .27, y - 70));
+            box.style.transform = `translate(${left}px, ${top}px)`;
+            line.current.setAttribute('x1', String(left + box.offsetWidth + 10));
+            line.current.setAttribute('y1', String(top + 26));
+            line.current.setAttribute('x2', String(x));
+            line.current.setAttribute('y2', String(y));
+            box.parentElement!.dataset.on = String(on);
+          },
         });
         if (gone) return v.dispose();
         viewer.current = v;
+        hint.show = (id) => v.hover(id);
         v.set(live.current);
         setStatus('ready');
       } catch (e) {
@@ -62,18 +87,19 @@ export function Stage({ selected, onSelect, onDetails }: { selected: MuscleId[];
     })();
     return () => {
       gone = true;
+      hint.show = () => {};
       themes.disconnect();
       viewer.current?.dispose();
       viewer.current = null;
     };
   }, [still]);
 
-  const ids = selected.join();
-  useEffect(() => { viewer.current?.set({ selected, layer }); }, [ids, layer]);
+  const key = JSON.stringify(state);
+  useEffect(() => { viewer.current?.set(live.current); }, [key]);
 
-  const one = selected.length === 1 ? MUSCLE_BY_ID[selected[0]] : undefined;
+  const one = !tones && selected.length === 1 ? MUSCLE_BY_ID[selected[0]] : undefined;
   return (
-    <div className="stage" data-status={status}>
+    <div className="stage" data-status={status} data-lit={tones ? '' : undefined}>
       {status !== 'ready' && (
         <div className="stage__flat">
           <BodyMap selected={selected} onSelect={status === 'flat' ? onSelect : undefined} captions={false} label={t('atlas.mapAria')} />
@@ -92,11 +118,21 @@ export function Stage({ selected, onSelect, onDetails }: { selected: MuscleId[];
       )}
       {status === 'ready' && (
         <>
+          {one && (
+            <div className="callout" aria-hidden="true">
+              <svg><line ref={line} /></svg>
+              <p ref={label}><strong>{one.name}</strong><span>{one.latin}</span></p>
+            </div>
+          )}
           <div className="stage__layers switch" role="group" aria-label={t('stage.layers')}>
-            {LAYERS.map((l) => (
-              <button key={l} type="button" aria-pressed={layer === l} onClick={() => setLayer(l)}>{t(`stage.${l}`)}</button>
+            {LAYERS.map(([name, at]) => (
+              <button key={name} type="button" aria-pressed={peel === at} onClick={() => setPeel(at)}>{t(`stage.${name}`)}</button>
             ))}
           </div>
+          <label className="stage__peel">
+            {t('stage.peel')}
+            <input type="range" min={0} max={100} value={Math.round(peel * 100)} onChange={(e) => setPeel(Number(e.target.value) / 100)} style={{ '--at': `${peel * 100}%` } as React.CSSProperties} />
+          </label>
           <div className="stage__sides switch" role="group" aria-label={t('stage.sides')}>
             {SIDES.map(([name, angle]) => (
               <button key={name} type="button" aria-pressed={side === name} onClick={() => viewer.current?.look(angle)}>{t(`stage.${name}`)}</button>
@@ -107,6 +143,7 @@ export function Stage({ selected, onSelect, onDetails }: { selected: MuscleId[];
             <button type="button" onClick={() => viewer.current?.zoom(1.39)} aria-label={t('stage.out')}>−</button>
             <button type="button" className="stage__whole" onClick={() => viewer.current?.reset()}>{t('stage.whole')}</button>
           </div>
+          {tones && <p className="stage__note">{t('stage.load')}</p>}
           {tip && !selected.includes(tip.id) && (
             <p className="stage__tip" style={{ left: tip.x, top: tip.y }}>{MUSCLE_BY_ID[tip.id].name}</p>
           )}

@@ -1,7 +1,5 @@
 import type { MuscleId } from '../data/types';
 
-export type Layer = 'surface' | 'deep' | 'bones';
-
 /** Where the camera stands for each muscle: degrees around the body (0 front, 90 its left side, 180 back) and height. */
 export const VIEW: Record<MuscleId, [azimuth: number, elevation: number]> = {
   'pec-clavicular': [12, 6],
@@ -52,7 +50,15 @@ export const COVERED_BY: Partial<Record<MuscleId, (MuscleId | 'tendon')[]>> = {
   soleus: ['gastrocnemius'],
 };
 
-/** What comes off when the reader switches to the deep layer. */
+/** The order in which the body is peeled, from the outside in. The first group ends at the deep layer, the second at the bones. */
+export const PEEL: string[][] = [
+  ['tendon', 'delt-side', 'traps-upper', 'glute-max', 'pec-sternal', 'lats', 'quads-rf', 'obliques', 'biceps', 'gastrocnemius', 'traps-mid',
+    'delt-front', 'delt-rear', 'pec-clavicular', 'rectus-abdominis', 'brachioradialis'],
+  ['triceps-lateral', 'forearm-extensors', 'tibialis', 'hamstrings', 'quads-vasti', 'infraspinatus', 'serratus', 'forearm-flexors', 'triceps-long',
+    'abductors', 'teres-major', 'soleus', 'rhomboids', 'brachialis', 'adductors', 'other', 'erectors'],
+];
+
+/** What is gone once the reader reaches the deep layer. */
 export const SURFACE: MuscleId[] = [
   'pec-clavicular', 'pec-sternal', 'delt-front', 'delt-side', 'delt-rear', 'traps-upper', 'traps-mid', 'lats',
   'biceps', 'obliques', 'rectus-abdominis', 'quads-rf', 'glute-max', 'gastrocnemius', 'brachioradialis',

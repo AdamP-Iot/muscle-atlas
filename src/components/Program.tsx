@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BodyMap } from '../body/BodyMap';
+import { LoadBody } from '../body3d/LoadBody';
 import type { MuscleId } from '../data/types';
 import { useContent, useT } from '../i18n';
 import { heatScale, volumeHeat } from '../lib/heat';
@@ -36,6 +36,7 @@ export function ProgramSection({ route }: { route: Route }) {
               {d.items.map((it, i) => (
                 <li key={i}>
                   <button type="button" onClick={() => openExercise(it.exercise, route)}>
+                    <img src={`./model/exercises/${it.exercise}.webp`} alt="" width={880} height={660} loading="lazy" decoding="async" />
                     <span>{EXERCISE_BY_ID[it.exercise].name}{it.alt && <small>{t('program.or')} {EXERCISE_BY_ID[it.alt].name.toLocaleLowerCase(lang)}</small>}</span>
                     <b>{it.sets} × {it.reps.replace('/ side', t('program.perSide'))}</b>
                   </button>
@@ -56,8 +57,8 @@ export function ProgramSection({ route }: { route: Route }) {
               <button key={d.id} type="button" aria-pressed={day === i} onClick={() => setDay(i)}>{d.day}</button>
             ))}
           </div>
-          <BodyMap heat={heat} onSelect={(id) => go(`muscle/${id}`)} label={t('program.heatAria')} />
-          <div className="ramp" aria-hidden="true"><i style={{ background: heatScale() }} /><span>1</span><span>{top}+</span></div>
+          <LoadBody heat={heat} onSelect={(id) => go(`muscle/${id}`)} />
+          <div className="ramp" aria-hidden="true"><i style={{ background: heatScale() }} /><span>{t('program.cold')}</span><span>{t('program.hot')}</span></div>
           <p>{t('program.note')}</p>
         </div>
         <div className="load__table">

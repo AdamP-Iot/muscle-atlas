@@ -19,8 +19,12 @@ export function ExerciseDialog({ id, route }: { id: string; route: Route }) {
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
+    const opener = document.activeElement as HTMLElement | null;
     el.showModal();
-    return () => el.close();
+    return () => {
+      el.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
   }, []);
   useEffect(() => { dialog.current?.scrollTo(0, 0); }, [id]);
 
@@ -112,7 +116,7 @@ function Video({ id, name }: { id: string; name: string }) {
   return (
     <div className="video">
       <button type="button" className="video__play" aria-label={t('video.of', { name })} onClick={() => setPlaying(true)}>
-        <img src={`./model/exercises/${id}.webp`} alt="" width={960} height={720} />
+        <img src={`./model/exercises/${id}.webp`} alt="" width={880} height={660} />
         <span className="video__label"><PlayIcon size={22} />{t('video.play')}</span>
       </button>
       <p className="video__note">{t('video.note', { channel: v.channel })}</p>

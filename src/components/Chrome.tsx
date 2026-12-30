@@ -56,7 +56,11 @@ export function Header({ onSearch }: { onSearch: () => void }) {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });
-    return () => io.disconnect();
+    // While the atlas fills the screen the header has no background of its own.
+    const past = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('past-atlas', e.boundingClientRect.top < innerHeight * .12 || e.isIntersecting && e.boundingClientRect.top < 90), { threshold: [0, .02, .05, .1], rootMargin: '0px 0px -88% 0px' });
+    const plan = document.getElementById('program');
+    if (plan) past.observe(plan);
+    return () => { io.disconnect(); past.disconnect(); };
   }, []);
   const link = (id: string, label: string) => (
     <a

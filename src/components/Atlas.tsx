@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Stage } from '../body3d/Stage';
+import { Stage, hint } from '../body3d/Stage';
 import { musclesInGroup } from '../data/groups';
 import type { GroupId, Muscle, MuscleId } from '../data/types';
 import { useContent, useT } from '../i18n';
@@ -12,7 +12,11 @@ function parseFrom(from: string): Route {
 }
 
 export function AtlasSection({ route }: { route: Route }) {
-  const { GROUP_BY_ID, MUSCLE_BY_ID } = useContent();
+  const { GROUP_BY_ID, MUSCLE_BY_ID, EXERCISE_BY_ID } = useContent();
+  const exercise = route.name === 'exercise' ? EXERCISE_BY_ID[route.id] : undefined;
+  const tones = useMemo(() => exercise && Object.fromEntries([
+    ...exercise.secondary.map((m) => [m, 'secondary'] as const), ...exercise.primary.map((m) => [m, 'primary'] as const),
+  ]) as Partial<Record<MuscleId, 'primary' | 'secondary'>> | undefined, [exercise]);
   const at = route.name === 'exercise' && route.from ? parseFrom(route.from) : route;
   const muscle = at.name === 'muscle' ? MUSCLE_BY_ID[at.id as MuscleId] : undefined;
   const group = at.name === 'group' ? GROUP_BY_ID[at.id as GroupId] : undefined;
@@ -30,11 +34,14 @@ export function AtlasSection({ route }: { route: Route }) {
 
   return (
     <section className="atlas" id="atlas" tabIndex={-1} aria-labelledby="atlas-title">
+      <div className="stage-hold">
       <Stage
         selected={selected}
+        tones={tones}
         onSelect={(id) => go(muscle?.id === id ? '' : `muscle/${id}`)}
-        onDetails={() => panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        onDetails={() => panel.current?.scrollIntoView({ behavior: 'smooth',  block: 'start' })}
       />
+      </div>
       <div className="panel" ref={panel}>
         {muscle ? <MusclePanel key={muscle.id} m={muscle} route={route} /> : group ? <GroupPanel key={group.id} id={group.id} route={route} /> : <IndexPanel />}
       </div>
@@ -50,16 +57,24 @@ function IndexPanel() {
       <h1 id="atlas-title" className="panel__name">Muscle Atlas</h1>
       <p className="panel__lead">{t('index.lead')}</p>
       <div className="index">
-        {GROUPS.map((g) => (
-          <section key={g.id}>
-            <h2><a href={`#/group/${g.id}`}>{g.name}</a></h2>
-            <ul>
-              {MUSCLES.filter((m) => m.group === g.id).map((m) => (
-                <li key={m.id}><a href={`#/muscle/${m.id}`}>{m.name}</a></li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {GROUPS.map((g) => {
+          const muscles = MUSCLES.filter((m) => m.group === g.id);
+          return (
+            <section key={g.id}>
+              <a className="index__group" href={`#/group/${g.id}`}>
+                <img src={`./model/groups/${g.id}.webp`} alt="" width={560} height={560} loading="lazy" decoding="async" />
+                <h2>{g.name}</h2>
+              </a>
+              <ul>
+                {muscles.map((m) => (
+                  <li key={m.id}>
+                    <a href={`#/muscle/${m.id}`} onPointerEnter={() => hint.show(m.id)} onPointerLeave={() => hint.show(null)} onFocus={() => hint.show(m.id)} onBlur={() => hint.show(null)}>{m.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </>
   );
@@ -147,7 +162,7 @@ export function ExerciseList({ ids, route, muscle }: { ids: string[]; route: Rou
         return (
           <li key={id}>
             <button type="button" className="exercise" onClick={() => openExercise(id, route)}>
-              <img src={`./model/exercises/${id}.webp`} alt="" width={240} height={180} loading="lazy" decoding="async" />
+              <img src={`./model/exercises/${id}.webp`} alt="" width={880} height={660} loading="lazy" decoding="async" />
               <strong>{e.name}</strong>
               <span>{t('ex.dose', { sets: e.sets, reps: e.reps })}{helps ? `, ${t('ex.helps')}` : ''}</span>
             </button>

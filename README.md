@@ -23,8 +23,8 @@ The visit counter needs `KV_REST_API_URL` and `KV_REST_API_TOKEN` (Upstash Redis
 
 ## Where the 3D body comes from
 
-`public/model/body.glb` is built from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html), © The Database Center for Life Science, licensed under [CC Attribution-Share Alike 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en). I simplified the meshes, merged them by muscle and opened the tendon sheet over the abs. The model, the pictures in `public/model/exercises` and the traced map in `src/body/shapes.ts` are shared under the same licence. The code is MIT.
+`public/model/body.glb` is built from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html), © The Database Center for Life Science, licensed under [CC Attribution-Share Alike 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en). I simplified the meshes, merged them by muscle and opened the tendon sheet over the abs. Ray casting then worked out how much light reaches each point, which is stored in the vertex colours. The model, the pictures in `public/model/exercises` and `public/model/groups` and the traced map in `src/body/shapes.ts` are shared under the same licence. The code is MIT.
 
-To rebuild them, see the notes at the top of `tools/build_model.py`, then run `tools/trace` and `tools/thumbs.mjs`.
+To rebuild them, see the notes at the top of `tools/build_model.py`, `tools/bake_shade.py` and `tools/pictures.py` (the pictures are drawn with Blender), then run `tools/trace`.
 
 The exercise videos belong to their authors and play from YouTube.
