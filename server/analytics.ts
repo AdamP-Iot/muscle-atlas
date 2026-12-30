@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { EXERCISE_IDS, GROUP_IDS, MUSCLE_IDS } from './ids.js';
 
 type Cmd = (string | number)[];
@@ -28,7 +28,7 @@ function upstash(): Store | null {
 }
 
 interface Mem {
-  kv: Record<string, number>;
+  kv: Record<string, number | string>;
   sets: Record<string, string[]>;
   z: Record<string, Record<string, number>>;
 }
@@ -62,9 +62,13 @@ function memory(): Store {
     const [op, key, ...a] = c.map(String);
     switch (op) {
       case 'INCR':
-        return (m.kv[key] = (m.kv[key] ?? 0) + 1);
+        return (m.kv[key] = Number(m.kv[key] ?? 0) + 1);
       case 'GET':
         return m.kv[key] ?? null;
+      case 'SET':
+        if (a.includes('NX') && m.kv[key] !== undefined) return null;
+        m.kv[key] = a[0];
+        return 'OK';
       case 'MGET':
         return [key, ...a].map((k) => m.kv[k] ?? null);
       case 'PFADD': {
@@ -115,11 +119,34 @@ const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
   });
 
-function visitorHash(req: Request, date: string) {
+/** A random salt that exists for one day only. Once it expires, nobody can link a hash back to an address. */
+const salts = new Map<string, string>();
+async function saltFor(date: string): Promise<string> {
+  const known = salts.get(date);
+  if (known) return known;
+  const key = `${P}salt:${date}`;
+  const [, salt] = await store().exec([
+    ['SET', key, randomBytes(16).toString('hex'), 'EX', 60 * 60 * 26, 'NX'],
+    ['GET', key],
+  ]);
+  if (typeof salt !== 'string') throw new Error('no salt');
+  salts.clear();
+  salts.set(date, salt);
+  return salt;
+}
+
+async function visitorHash(req: Request, date: string) {
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || '0';
   const ua = req.headers.get('user-agent') ?? '';
-  const salt = process.env.VISITOR_SALT ?? 'muscle-atlas';
-  return createHash('sha256').update(`${salt}|${date}|${ip}|${ua}`).digest('hex').slice(0, 20);
+  return createHash('sha256').update(`${await saltFor(date)}|${ip}|${ua}`).digest('hex').slice(0, 20);
+}
+
+/** Enough for anyone clicking through the atlas, too little to inflate the numbers or use up the database plan. */
+const PER_MINUTE = 60;
+async function tooMany(visitor: string) {
+  const key = `${P}rate:${visitor}:${Math.floor(Date.now() / 60000)}`;
+  const [count] = await store().exec([['INCR', key], ['EXPIRE', key, 120]]);
+  return Number(count) > PER_MINUTE;
 }
 
 const deviceOf = (w: unknown) => {
@@ -156,6 +183,14 @@ export async function handleTrack(req: Request): Promise<Response> {
   }
 
   const d = day();
+  let visitor: string;
+  try {
+    visitor = await visitorHash(req, d);
+    if (await tooMany(visitor)) return json({ error: 'slow down' }, 429, { 'retry-after': '60' });
+  } catch (e) {
+    console.error(e);
+    return json({ ok: false }, 502);
+  }
   const cmds: Cmd[] = [];
   switch (body.type) {
     case 'pageview': {
@@ -165,7 +200,7 @@ export async function handleTrack(req: Request): Promise<Response> {
         ['INCR', `${P}views`],
         ['INCR', `${P}d:${d}:v`],
         ['EXPIRE', `${P}d:${d}:v`, TTL],
-        ['PFADD', `${P}d:${d}:u`, visitorHash(req, d)],
+        ['PFADD', `${P}d:${d}:u`, visitor],
         ['EXPIRE', `${P}d:${d}:u`, TTL],
         ['ZINCRBY', `${P}z:country`, 1, country],
         ['ZINCRBY', `${P}z:device`, 1, deviceOf(body.w)],
