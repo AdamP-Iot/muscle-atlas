@@ -73,7 +73,7 @@ export const PROGRAM: ProgramDay[] = [
 
 export const RULES = [
   { title: 'Warm up', text: '1–2 light sets before the first exercise for each muscle.' },
-  { title: 'Effort', text: 'Try to have every set till failure.' },
+  { title: 'Effort', text: 'Stop 1–2 reps before failure on compound lifts. The last set of an isolation exercise can go to failure.' },
   { title: 'Progression', text: 'When all sets hit the top of the rep range, add weight next time.' },
   { title: 'Rest', text: '2–3 min on compounds, 1–2 min on isolation exercises.' },
   { title: 'Deload', text: 'Every 6–8 weeks do one easy week with half the sets.' },
