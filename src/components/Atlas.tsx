@@ -1,117 +1,67 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { BodyMap } from '../body/BodyMap';
-import { ExercisePlayer } from '../anim/ExercisePlayer';
+import { Stage } from '../body3d/Stage';
 import { musclesInGroup } from '../data/groups';
 import type { GroupId, Muscle, MuscleId } from '../data/types';
-import { go, openExercise, type Route } from '../lib/router';
-import type { PublicStats } from '../lib/analytics';
-import { heatScale } from '../lib/heat';
 import { useContent, useT } from '../i18n';
-import { ArrowIcon } from './Icons';
+import { go, openExercise, type Route } from '../lib/router';
 
-export function AtlasSection({ route, stats }: { route: Route; stats: PublicStats | null }) {
-  const t = useT();
-  const { GROUPS, GROUP_BY_ID, MUSCLE_BY_ID } = useContent();
-  const ctx = route.name === 'exercise' && route.from ? parseFrom(route.from) : route;
-  const muscle = ctx.name === 'muscle' ? MUSCLE_BY_ID[ctx.id as MuscleId] : undefined;
-  const groupId: GroupId | undefined = ctx.name === 'group' ? (ctx.id as GroupId) : muscle?.group;
-  const group = groupId ? GROUP_BY_ID[groupId] : undefined;
+function parseFrom(from: string): Route {
+  const [a, b] = from.split('/');
+  if (a === 'muscle' || a === 'group') return { name: a, id: b };
+  return { name: 'home' };
+}
+
+export function AtlasSection({ route }: { route: Route }) {
+  const { GROUP_BY_ID, MUSCLE_BY_ID } = useContent();
+  const at = route.name === 'exercise' && route.from ? parseFrom(route.from) : route;
+  const muscle = at.name === 'muscle' ? MUSCLE_BY_ID[at.id as MuscleId] : undefined;
+  const group = at.name === 'group' ? GROUP_BY_ID[at.id as GroupId] : undefined;
   const panel = useRef<HTMLDivElement>(null);
+  const selected = useMemo<MuscleId[]>(() => (muscle ? [muscle.id] : group ? musclesInGroup(group.id) : []), [muscle, group]);
 
-  const selected = useMemo<MuscleId[]>(() => {
-    if (muscle) return [muscle.id];
-    if (ctx.name === 'group' && group) return musclesInGroup(group.id);
-    return [];
-  }, [muscle, group, ctx.name]);
-  const related = useMemo<MuscleId[]>(() => (muscle && group ? musclesInGroup(group.id) : []), [muscle, group]);
-
-  const lastSel = useRef<string>('');
+  const shown = useRef(selected.join());
   useEffect(() => {
-    const key = selected.join();
-    if (!key || key === lastSel.current) return;
-    lastSel.current = key;
-    if (matchMedia('(max-width: 60rem)').matches && panel.current) {
-      const r = panel.current.getBoundingClientRect();
-      if (r.top > innerHeight * 0.75) panel.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const now = selected.join();
+    if (now === shown.current) return;
+    shown.current = now;
+    // Side by side on wide screens: a new muscle starts at the top of its own text.
+    if (matchMedia('(min-width: 60rem)').matches && scrollY > 80) document.getElementById('atlas')?.scrollIntoView({ block: 'start' });
   }, [selected]);
 
   return (
-    <section className="atlas shell" id="atlas" aria-labelledby="atlas-title">
-      <div className="section-line">
-        <h2 id="atlas-title">{t('atlas.title')}</h2>
-        
-      </div>
-
-      <nav className="group-tabs" aria-label={t('atlas.groupsAria')}>
-        {GROUPS.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            className={`group-tab ${groupId === g.id ? 'is-active' : ''}`}
-            aria-pressed={groupId === g.id}
-            onClick={() => go(groupId === g.id && !muscle ? '' : `group/${g.id}`)}
-          >
-            <span>{g.name}</span>
-            <small>{musclesInGroup(g.id).length}</small>
-          </button>
-        ))}
-      </nav>
-
-      <div className="atlas__grid">
-        <div className="atlas__body">
-          <BodyMap
-            selected={selected}
-            related={related}
-            onSelect={(id) => go(muscle?.id === id ? `group/${MUSCLE_BY_ID[id].group}` : `muscle/${id}`)}
-            label={t('atlas.mapAria')}
-          />
-        </div>
-
-        <div className="atlas__panel" ref={panel} aria-live="polite">
-          {muscle ? (
-            <MusclePanel m={muscle} route={route} key={muscle.id} />
-          ) : group ? (
-            <GroupPanel id={group.id} route={route} key={group.id} />
-          ) : (
-            <IntroPanel stats={stats} />
-          )}
-        </div>
+    <section className="atlas" id="atlas" tabIndex={-1} aria-labelledby="atlas-title">
+      <Stage
+        selected={selected}
+        onSelect={(id) => go(muscle?.id === id ? '' : `muscle/${id}`)}
+        onDetails={() => panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+      />
+      <div className="panel" ref={panel}>
+        {muscle ? <MusclePanel key={muscle.id} m={muscle} route={route} /> : group ? <GroupPanel key={group.id} id={group.id} route={route} /> : <IndexPanel />}
       </div>
     </section>
   );
 }
 
-function parseFrom(from: string): Route {
-  const [a, b] = from.split('/');
-  if (a === 'muscle') return { name: 'muscle', id: b };
-  if (a === 'group') return { name: 'group', id: b };
-  return { name: 'home' };
-}
-
-function IntroPanel({ stats }: { stats: PublicStats | null }) {
+function IndexPanel() {
   const t = useT();
-  const { MUSCLE_BY_ID } = useContent();
-  const popular = (stats?.topMuscles ?? []).filter((x) => MUSCLE_BY_ID[x.id as MuscleId]).slice(0, 5);
-  const starters: MuscleId[] = popular.length ? (popular.map((p) => p.id) as MuscleId[]) : ['lats', 'pec-clavicular', 'delt-side', 'triceps-long', 'hamstrings'];
+  const { GROUPS, MUSCLES } = useContent();
   return (
-    <div className="panel panel--intro reveal">
-      <p className="label">{t('intro.kicker')}</p>
-      <h3 className="panel__title">{t('intro.title')}</h3>
-      <p className="lead">{t('intro.lead')}</p>
-      <h4 className="panel__h">{popular.length ? t('intro.popular') : t('intro.start')}</h4>
-      <ul className="starters">
-        {starters.map((id) => (
-          <li key={id}>
-            <button type="button" className="starter" onClick={() => go(`muscle/${id}`)}>
-              <span>{MUSCLE_BY_ID[id].name}</span>
-              <i lang="la">{MUSCLE_BY_ID[id].latin}</i>
-              <ArrowIcon size={16} />
-            </button>
-          </li>
+    <>
+      <h1 id="atlas-title" className="panel__name">Muscle Atlas</h1>
+      <p className="panel__lead">{t('index.lead')}</p>
+      <div className="index">
+        {GROUPS.map((g) => (
+          <section key={g.id}>
+            <h2><a href={`#/group/${g.id}`}>{g.name}</a></h2>
+            <ul>
+              {MUSCLES.filter((m) => m.group === g.id).map((m) => (
+                <li key={m.id}><a href={`#/muscle/${m.id}`}>{m.name}</a></li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -120,40 +70,29 @@ function GroupPanel({ id, route }: { id: GroupId; route: Route }) {
   const { GROUP_BY_ID, MUSCLES, EXERCISE_BY_ID } = useContent();
   const g = GROUP_BY_ID[id];
   const muscles = MUSCLES.filter((m) => m.group === id);
-  const exIds = [...new Set(muscles.flatMap((m) => m.exercises))].filter((e) => EXERCISE_BY_ID[e]);
-  const subs = [...new Set(muscles.map((m) => m.sub).filter(Boolean))];
+  const exercises = [...new Set(muscles.flatMap((m) => m.exercises))].filter((e) => EXERCISE_BY_ID[e]);
   return (
-    <div className="panel reveal">
-      <p className="label">{t('group.kicker')}</p>
-      <h3 className="panel__title">{g.name}</h3>
-      <p className="panel__tagline">{g.tagline}</p>
-      <p className="lead">{g.overview}</p>
-      <ul className="keys">
-        {g.keys.map((k) => (
-          <li key={k}>{k}</li>
+    <article>
+      <p className="crumbs"><a href="#/">{t('index.all')}</a></p>
+      <h1 id="atlas-title" className="panel__name">{g.name}</h1>
+      <p className="panel__lead">{g.tagline}</p>
+      <p>{g.overview}</p>
+      <h2>{t('group.muscles')}</h2>
+      <ul className="rows">
+        {muscles.map((m) => (
+          <li key={m.id}>
+            <a className="row" href={`#/muscle/${m.id}`}>
+              <strong>{m.name}</strong>
+              <span>{m.motion}</span>
+            </a>
+          </li>
         ))}
       </ul>
-
-      <h4 className="panel__h">{t('group.muscles')} {subs.length > 0 && <span className="muted">· {subs.join(' · ')}</span>}</h4>
-      <div className="muscle-list">
-        {muscles.map((m) => (
-          <button key={m.id} type="button" className="muscle-row" onClick={() => go(`muscle/${m.id}`)}>
-            <span>
-              <strong>{m.name}</strong>
-              <small>{m.motion}</small>
-            </span>
-            <ArrowIcon size={16} />
-          </button>
-        ))}
-      </div>
-
-      <h4 className="panel__h">{t('group.exercises')}</h4>
-      <div className="ex-grid">
-        {exIds.slice(0, 6).map((e) => (
-          <ExerciseCard key={e} id={e} route={route} />
-        ))}
-      </div>
-    </div>
+      <h2>{t('group.keys')}</h2>
+      <ul className="list">{g.keys.map((k) => <li key={k}>{k}</li>)}</ul>
+      <h2>{t('group.exercises')}</h2>
+      <ExerciseList ids={exercises} route={route} />
+    </article>
   );
 }
 
@@ -163,127 +102,58 @@ function MusclePanel({ m, route }: { m: Muscle; route: Route }) {
   const g = GROUP_BY_ID[m.group];
   const [min, max] = m.weeklySets;
   return (
-    <article className="panel reveal">
-      <button type="button" className="crumb" onClick={() => go(`group/${g.id}`)}>
-        {g.name}
-        {m.sub ? ` · ${m.sub}` : ''}
-      </button>
-      <h3 className="panel__title">{m.name}</h3>
-      <p className="panel__names">
-        <i lang="la">{m.latin}</i>
+    <article>
+      <p className="crumbs">
+        <a href="#/">{t('index.all')}</a>
+        <a href={`#/group/${g.id}`}>{g.name}</a>
+      </p>
+      <h1 id="atlas-title" className="panel__name">{m.name}</h1>
+      <p className="panel__latin" lang="la">{m.latin}</p>
+      <p className="panel__lead">{m.motion}</p>
+
+      <h2>{t('muscle.best')}</h2>
+      <ExerciseList ids={m.exercises.filter((e) => EXERCISE_BY_ID[e])} route={route} muscle={m.id} />
+
+      <h2>{t('muscle.train')}</h2>
+      <p>{m.howToTrain}</p>
+      <ul className="list">{m.tips.map((x) => <li key={x}>{x}</li>)}</ul>
+      <p className="sets">
+        <b>{min === 0 ? t('muscle.setsUpTo', { max }) : t('muscle.setsRange', { min, max })}</b> {t('muscle.setsNote')}
       </p>
 
-      <div className="motion-card">
-        <p className="label">{t('muscle.motion')}</p>
-        <p>{m.motion}</p>
-      </div>
+      <h2>{t('muscle.mistakes')}</h2>
+      <ul className="list">{m.mistakes.map((x) => <li key={x}>{x}</li>)}</ul>
 
-      <div className="facts">
-        <div>
-          <h4 className="panel__h">{t('muscle.where')}</h4>
-          <p>{m.location}</p>
-        </div>
-        <div>
-          <h4 className="panel__h">{t('muscle.does')}</h4>
-          <ul className="ticks">
-            {m.actions.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <h4 className="panel__h">{t('muscle.train')}</h4>
-      <p>{m.howToTrain}</p>
-      <ul className="keys">
-        {m.tips.map((x) => (
-          <li key={x}>{x}</li>
-        ))}
-      </ul>
-
-      {m.fact && (
-        <aside className="fact">
-          <span className="label">{t('muscle.fact')}</span>
-          <p>{m.fact}</p>
-        </aside>
-      )}
-
-      <h4 className="panel__h">{t('muscle.best')}</h4>
-      <div className="ex-grid">
-        {m.exercises.filter((e) => EXERCISE_BY_ID[e]).map((e) => (
-          <ExerciseCard key={e} id={e} route={route} highlight={m.id} />
-        ))}
-      </div>
-
-      <div className="split">
-        <div>
-          <h4 className="panel__h">{t('muscle.mistakes')}</h4>
-          <ul className="crosses">
-            {m.mistakes.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h4 className="panel__h">{t('muscle.sets')}</h4>
-          <VolumeRange min={min} max={max} />
-          <p className="muted small">{min === 0 ? t('muscle.setsUpTo', { max }) : t('muscle.setsRange', { min, max })}</p>
-        </div>
-      </div>
-
-      <details className="anatomy">
-        <summary>{t('muscle.anatomy')}</summary>
-        <dl>
-          <dt>{t('muscle.origin')}</dt>
-          <dd>{m.origin}</dd>
-          <dt>{t('muscle.insertion')}</dt>
-          <dd>{m.insertion}</dd>
-        </dl>
-      </details>
+      <h2>{t('muscle.anatomy')}</h2>
+      <dl className="facts">
+        <div><dt>{t('muscle.where')}</dt><dd>{m.location}</dd></div>
+        <div><dt>{t('muscle.origin')}</dt><dd>{m.origin}</dd></div>
+        <div><dt>{t('muscle.insertion')}</dt><dd>{m.insertion}</dd></div>
+        <div><dt>{t('muscle.does')}</dt><dd><ul>{m.actions.map((a) => <li key={a}>{a}</li>)}</ul></dd></div>
+      </dl>
+      {m.fact && <p className="note">{m.fact}</p>}
     </article>
   );
 }
 
-export function VolumeRange({ min, max, scale = 24 }: { min: number; max: number; scale?: number }) {
-  const t = useT();
-  const left = (min / scale) * 100;
-  const width = ((max - min) / scale) * 100;
-  const gradient = heatScale(0.18, 1);
-  return (
-    <div className="vrange" role="img" aria-label={t('vrange.aria', { min, max })}>
-      <span className="vrange__track" style={{ background: gradient }} />
-      <span
-        className="vrange__band"
-        style={{
-          left: `${left}%`,
-          width: `${width}%`,
-          background: gradient,
-          backgroundSize: `${(100 / width) * 100}% 100%`,
-          backgroundPosition: `${width >= 100 ? 0 : (left / (100 - width)) * 100}% 0`,
-        }}
-      />
-      <span className="vrange__tick" style={{ left: 0 }}>0</span>
-      <span className="vrange__tick" style={{ left: '50%' }}>{scale / 2}</span>
-      <span className="vrange__tick" style={{ left: '100%' }}>{scale}</span>
-    </div>
-  );
-}
-
-export function ExerciseCard({ id, route, highlight }: { id: string; route: Route; highlight?: MuscleId }) {
+export function ExerciseList({ ids, route, muscle }: { ids: string[]; route: Route; muscle?: MuscleId }) {
   const t = useT();
   const { EXERCISE_BY_ID } = useContent();
-  const e = EXERCISE_BY_ID[id];
-  const isPrimary = highlight ? e.primary.includes(highlight) : true;
   return (
-    <button type="button" className="ex-card" onClick={() => openExercise(id, route)}>
-      <ExercisePlayer spec={e.anim} title={e.name} />
-      <span className="ex-card__body">
-        <strong>{e.name}</strong>
-        <small>
-          {e.sets} × {e.reps}
-          {highlight && <em className={isPrimary ? 'role role--pri' : 'role role--sec'}>{isPrimary ? t('card.primary') : t('card.assists')}</em>}
-        </small>
-      </span>
-    </button>
+    <ul className="exercises">
+      {ids.map((id) => {
+        const e = EXERCISE_BY_ID[id];
+        const helps = muscle && !e.primary.includes(muscle);
+        return (
+          <li key={id}>
+            <button type="button" className="exercise" onClick={() => openExercise(id, route)}>
+              <img src={`./model/exercises/${id}.webp`} alt="" width={240} height={180} loading="lazy" decoding="async" />
+              <strong>{e.name}</strong>
+              <span>{t('ex.dose', { sets: e.sets, reps: e.reps })}{helps ? `, ${t('ex.helps')}` : ''}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

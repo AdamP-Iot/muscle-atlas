@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AtlasSection } from './components/Atlas';
-import { Footer, Header, Hero, SearchPalette } from './components/Chrome';
-import { ExerciseModal } from './components/ExerciseModal';
+import { Footer, Header, SearchPalette } from './components/Chrome';
+import { ExerciseDialog } from './components/ExerciseDialog';
 import { ProgramSection } from './components/Program';
 import { ScienceSection } from './components/Science';
 import { StatsPage } from './components/Stats';
@@ -50,11 +50,6 @@ function Shell() {
 
   return (
     <>
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-        <filter id="glowBlur" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="3.2" />
-        </filter>
-      </svg>
       <a className="skip-link" href="#atlas" onClick={(e) => {
         e.preventDefault();
         document.getElementById('atlas')?.focus();
@@ -67,14 +62,13 @@ function Shell() {
         <StatsPage />
       ) : (
         <main id="main">
-          <Hero />
-          <AtlasSection route={route} stats={stats} />
+          <AtlasSection route={route} />
           <ProgramSection route={route} />
           <ScienceSection />
         </main>
       )}
       <Footer stats={stats} />
-      {route.name === 'exercise' && <ExerciseModal id={route.id} route={route} />}
+      {route.name === 'exercise' && <ExerciseDialog id={route.id} route={route} />}
       {search && <SearchPalette onClose={() => setSearch(false)} />}
     </>
   );

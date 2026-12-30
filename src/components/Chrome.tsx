@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ExercisePlayer } from '../anim/ExercisePlayer';
 import { go } from '../lib/router';
 import { useScrollLock, useTheme } from '../lib/hooks';
 import type { PublicStats } from '../lib/analytics';
 import { useContent, useLang, useT } from '../i18n';
-import { ArrowIcon, MoonIcon, SearchIcon, SunIcon } from './Icons';
+import { MoonIcon, SearchIcon, SunIcon } from './Icons';
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -34,10 +33,12 @@ const FlagUK = () => (
   </svg>
 );
 
+/** The latissimus from behind, traced from the model. */
 const BrandMark = () => (
-  <span className="brand-mark" aria-hidden="true">
-    <i />
-  </span>
+  <svg className="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+    <path d="M6.4 3 5.7 4.9 5.4 9l1.4 5.5 2.9 6.3.5 3 2.8 2.7.8 1.4 1.7 1.1v-13.4L10.6 5.9Z" />
+    <path d="M25.6 3 26.3 4.9 26.6 9l-1.4 5.5-2.9 6.3-.5 3-2.8 2.7-.8 1.4-1.7 1.1v-13.4l4.9-9.7Z" />
+  </svg>
 );
 
 export function Header({ onSearch }: { onSearch: () => void }) {
@@ -46,7 +47,7 @@ export function Header({ onSearch }: { onSearch: () => void }) {
   const t = useT();
   const [active, setActive] = useState('');
   useEffect(() => {
-    const ids = ['top', 'atlas', 'program', 'science'];
+    const ids = ['atlas', 'program', 'science'];
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
@@ -63,7 +64,8 @@ export function Header({ onSearch }: { onSearch: () => void }) {
       aria-current={active === id ? 'location' : undefined}
       onClick={(e) => {
         e.preventDefault();
-        scrollTo(id);
+        if (!document.getElementById(id)) go('');
+        requestAnimationFrame(() => scrollTo(id));
       }}
     >
       {label}
@@ -72,7 +74,7 @@ export function Header({ onSearch }: { onSearch: () => void }) {
   return (
     <header className="masthead">
       <div className="header-inner">
-        <a className="brand" href="#/" onClick={() => scrollTo('top')}>
+        <a className="brand" href="#/" onClick={() => scrollTo('atlas')}>
           <BrandMark />
           Muscle Atlas
         </a>
@@ -85,8 +87,7 @@ export function Header({ onSearch }: { onSearch: () => void }) {
           <button type="button" className="search-trigger" onClick={onSearch} aria-label={t('search.aria')}>
             <SearchIcon size={17} />
             <span>{t('search.button')}</span>
-            <kbd>/</kbd>
-          </button>
+                      </button>
           <button type="button" className="lang-button" onClick={toggleLang} aria-label={t('lang.switch')} title={t('lang.switch')} lang={lang === 'en' ? 'cs' : 'en'}>
             {lang === 'en' ? <FlagCZ /> : <FlagUK />}
             <span>{t('lang.label')}</span>
@@ -100,80 +101,36 @@ export function Header({ onSearch }: { onSearch: () => void }) {
   );
 }
 
-const FEATURED = ['rdl', 'lat-pulldown', 'lateral-raise', 'overhead-extension', 'hip-thrust', 'machine-fly'];
-
-export function Hero() {
-  const t = useT();
-  const { EXERCISE_BY_ID, MUSCLE_BY_ID } = useContent();
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (paused) return;
-    const timer = setInterval(() => setI((x) => (x + 1) % FEATURED.length), 9000);
-    return () => clearInterval(timer);
-  }, [paused, i]);
-  const e = EXERCISE_BY_ID[FEATURED[i]];
-  return (
-    <section className="intro" id="top" aria-labelledby="intro-title">
-      <div className="shell intro-inner">
-        <h1 id="intro-title" className="intro-title">
-          <span>Muscle</span> <span>Atlas</span>
-        </h1>
-        <div className="intro-body">
-          <p className="intro-tagline">{t('hero.tagline')}</p>
-          <div className="scale">
-            <span className="scale-bar" aria-hidden="true" />
-            <span className="scale-labels">
-              <span>{t('hero.cold')}</span>
-              <span>{t('hero.hot')}</span>
-            </span>
-          </div>
-        </div>
-        <figure className="intro-figure" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <div className="intro-stage">
-            <ExercisePlayer spec={e.anim} title={e.name} key={e.id} ratio={1} />
-          </div>
-          <figcaption>
-            <button type="button" className="intro-open" onClick={() => go(`exercise/${e.id}`)}>
-              <strong>{e.name}</strong>
-              <span>{MUSCLE_BY_ID[e.primary[0]].name}</span>
-            </button>
-            <button type="button" className="icon-button" onClick={() => setI((x) => (x + 1) % FEATURED.length)} aria-label={t('hero.next')}>
-              <ArrowIcon size={18} />
-            </button>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-  );
-}
-
 export function Footer({ stats }: { stats: PublicStats | null }) {
   const t = useT();
   const { lang } = useLang();
   const locale = lang === 'cs' ? 'cs-CZ' : 'en';
   return (
-    <footer className="site-footer">
-      <div className="shell footer-inner">
-        <div className="footer-about">
-          <p className="brand">
-            <BrandMark />
-            Muscle Atlas
-          </p>
+    <footer className="foot">
+      <div className="shell">
+        <div>
           <p>
-            {t('footer.builtBy')} <a href="https://adamp-iot.github.io/" target="_blank" rel="noopener">Adam Picka</a>. {t('footer.with')}
+            {t('footer.by')} <a href="https://adamp-iot.github.io/">Adam Picka</a>. {t('footer.hobby')}{' '}
+            <a href="https://github.com/AdamP-Iot/muscle-atlas">{t('footer.source')}</a>
           </p>
+          {stats && stats.total > 0 && <p>{t('footer.visits', { total: stats.total.toLocaleString(locale), today: stats.today.toLocaleString(locale) })}</p>}
         </div>
-        <div className="footer-meta">
-          {stats && (
-            <p className="visits">
-              {stats.total.toLocaleString(locale)} {t('footer.visits')} · {stats.today.toLocaleString(locale)} {t('footer.today')}
-            </p>
-          )}
-          <a className="footer-link" href="https://github.com/AdamP-Iot/muscle-atlas" target="_blank" rel="noopener">
-            {t('footer.source')}
-          </a>
-        </div>
+        <details>
+          <summary>{t('footer.credits')}</summary>
+          <p>
+            {t('footer.model')}{' '}
+            <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" lang="en">BodyParts3D, © The Database Center for Life Science</a>,{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" lang="en">CC BY-SA 2.1 JP</a>. {t('footer.changes')}
+          </p>
+          <p>{t('footer.videos')}</p>
+        </details>
+        <details>
+          <summary>{t('footer.privacy')}</summary>
+          <p>{t('privacy.count')}</p>
+          <p>{t('privacy.local')}</p>
+          <p>{t('privacy.video')}</p>
+          <p>{t('privacy.contact')} <a href="mailto:adam.picka2@seznam.cz">adam.picka2@seznam.cz</a></p>
+        </details>
       </div>
     </footer>
   );

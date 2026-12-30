@@ -4,7 +4,6 @@ import { useLang, useT } from '../i18n';
 import { frameToSvg } from './render';
 import type { AnimSpec } from './types';
 import { useDialogOpen, useReducedMotion } from '../lib/hooks';
-import { heat } from '../lib/heat';
 
 interface Props {
   spec: AnimSpec;
@@ -39,10 +38,7 @@ export function ExercisePlayer({ spec, controls = false, autoPlay = true, classN
   const draw = () => {
     const tl = timeline(tempo, t.current);
     if (g.current) {
-      const k = Math.min(1, Math.max(0, (tl.intensity - 0.5) / 0.5));
       g.current.innerHTML = frameToSvg(frame(spec, tl.s, tl.intensity), box);
-      g.current.style.setProperty('--glow-a', heat(0.55 + 0.45 * k));
-      g.current.style.setProperty('--glow-b', heat(0.5 + 0.28 * k));
     }
     if (bar.current) bar.current.style.transform = `scaleX(${1 - tl.p})`;
     setPhase((p) => (p === tl.phase ? p : tl.phase));

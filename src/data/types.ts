@@ -59,5 +59,4 @@ export interface Exercise {
   mistakes: string[];
   why: string;
   anim: AnimSpec;
-  video?: string;
 }
