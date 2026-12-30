@@ -4,132 +4,132 @@ import type { Principle } from '../data/science';
 export const CS_GROUPS: Record<GroupId, Pick<Group, 'name' | 'tagline' | 'overview' | 'keys'>> = {
   chest: {
     name: 'Prsa',
-    tagline: 'Tlač a objímej: přitáhni paže přes tělo.',
+    tagline: 'Prsní sval táhne paži dopředu a přes tělo.',
     overview:
-      'Velký sval prsní je vějíř: horní (klíční) vlákna vedou šikmo nahoru k rameni, dolní (hrudní) vlákna vedou napříč. Změníš úhel tlaku a změníš, která vlákna jsou v linii se zátěží. Kombinuj jeden tlak na šikmé lavici, jeden na rovné a jedno rozpažování s hlubokým protažením.',
-    keys: ['Tlak na šikmé lavici pro horní část prsou', 'Jednoručky nebo stroj na rovné lavici pro střed a spodek', 'Rozpažování pro zatížené protažení', 'Lopatky dozadu a dolů v každém opakování'],
+      'Velký sval prsní má tvar vějíře: horní (klíční) vlákna vedou šikmo nahoru k rameni, dolní (hrudní) vedou napříč. Sklon lavice rozhoduje, která z nich dostanou víc zátěže. Na celá prsa stačí jeden tlak na šikmé lavici, jeden na rovné a jedno rozpažování.',
+    keys: ['Tlak na šikmé lavici na horní část prsou', 'Jednoručky nebo stroj na rovné lavici na střed a spodek', 'Rozpažování do hlubokého protažení', 'Lopatky při každém opakování dozadu a dolů'],
   },
   shoulders: {
     name: 'Ramena',
-    tagline: 'Tři hlavy, tři směry.',
+    tagline: 'Přední, střední a zadní část deltového svalu hýbou paží každá jiným směrem.',
     overview:
-      'Deltový sval má tři hlavy, které hýbou paží dopředu (přední), do strany (střední) a dozadu (zadní). Tlaky už trénují přední hlavu, takže většina lidí potřebuje přímý trénink jen pro střední a zadní: upažování a zadní rozpažování, ideálně dvakrát týdně.',
-    keys: ['Střední ramena: upažování 2× týdně', 'Zadní ramena: zadní rozpažování a přítahy k obličeji', 'Přední ramena: pokryjí je tlaky', 'Lehké váhy, čistá technika, 12–20 opakování'],
+      'Přední hlava zvedá paži dopředu, střední do strany a zadní ji táhne dozadu. Přední hlavu trénují už tlaky, takže většině lidí stačí přidat cviky na střední a zadní: upažování a zadní rozpažování.',
+    keys: ['Střední delty: upažování', 'Zadní delty: zadní rozpažování a přítahy lana k obličeji', 'Přední delty: stačí jim tlaky', 'Taková váha, se kterou dáš 12–20 čistých opakování'],
   },
   back: {
     name: 'Záda',
-    tagline: 'Vertikální tahy pro šířku, horizontální pro tloušťku.',
+    tagline: 'Široký sval zádový táhne paži dolů, trapézy a rombické svaly stahují lopatky dozadu.',
     overview:
-      'Široký sval zádový a sval oblý velký táhnou paži dolů a dozadu: dávají šířku. Trapézy, rombické svaly a zadní ramena hýbou lopatkami: dávají tloušťku. Trénuj jeden vertikální tah (shyby / stahování kladky) a jeden až dva přítahy a nech lopatky volně pracovat v celém rozsahu.',
-    keys: ['Vertikální tah: lokty k bokům', 'Přítahy: lopatky v protažení dopředu, nahoře dozadu', 'Přítahy k obličeji pro zadní ramena a rotátorovou manžetu', 'Zpevni střed těla, aby vzpřimovače držely záda neutrálně'],
+      'Široký sval zádový a sval oblý velký táhnou paži dolů a dozadu a rozšiřují záda. Trapézy a rombické svaly hýbou lopatkami, zadní delty táhnou paži dozadu a společně dávají zádům tloušťku. Zařaď jeden vertikální tah (shyby nebo stahování kladky) a jeden až dva přítahy. Lopatky nech pracovat v celém rozsahu.',
+    keys: ['Vertikální tah: lokty táhni k bokům', 'Přítahy: v protažení pusť lopatky dopředu, na konci je stáhni dozadu', 'Přítahy lana k obličeji na zadní delty a rotátorovou manžetu', 'Zpevni břicho, ať udržíš rovná záda'],
   },
   biceps: {
     name: 'Biceps',
-    tagline: 'Ohni loket, otoč dlaň nahoru.',
+    tagline: 'Biceps ohýbá loket a otáčí dlaň nahoru. Sval pažní pod ním loket jen ohýbá.',
     overview:
-      'Biceps ohýbá loket a otáčí předloktí dlaní nahoru; jeho dlouhá hlava vede i přes rameno. Sval pažní pod ním ohýbá loket v jakémkoli úchopu. Kombinuj zdvih s dlaní nahoru v protažené poloze (bayesiánský nebo na šikmé lavici) s kladivovým zdvihem v neutrálním úchopu.',
-    keys: ['Zdvihy v protažení pro dlouhou hlavu', 'Kladivové zdvihy pro sval pažní a vřetenní pažní', 'Lokty v klidu, pomalá excentrická fáze', 'Trénink zad přidává nepřímý objem'],
+      'Obě hlavy bicepsu vedou i přes rameno, takže jejich protažení záleží na poloze paže. Sval pažní ohýbá loket v každém úchopu. Na oba svaly stačí jeden zdvih s dlaní nahoru a jeden kladivový.',
+    keys: ['Jeden zdvih s dlaní nahoru (bayesiánský, na šikmé nebo na Scottově lavici)', 'Kladivové zdvihy na sval pažní a vřetenní pažní', 'Lokty v klidu, spouštěj pomalu', 'Přítahy a stahování kladky počítej jako půl série'],
   },
   triceps: {
     name: 'Triceps',
-    tagline: 'Dvě třetiny tvé paže.',
+    tagline: 'Triceps natahuje loket a tvoří o něco víc než polovinu svalů paže.',
     overview:
-      'Triceps tvoří asi dvě třetiny objemu paže. Dlouhá hlava vede přes rameno a je protažená jen s paží nad hlavou, proto zařaď extenzi nad hlavou. Stahování kladky a tlaky pokryjí boční a střední hlavu.',
-    keys: ['Nejdřív extenze nad hlavou (dlouhá hlava, protažení)', 'Stahování kladky pro boční hlavu', 'Tlaky dávají nepřímou práci', 'Každé opakování plně propnout'],
+      'Dlouhá hlava vede i přes rameno a úplně se protáhne jen s paží nad hlavou, proto zařaď extenze nad hlavou. Ve srovnání z roku 2023 po nich triceps narostl víc než po stejném cviku s paží u těla. Boční a střední hlavu trénují stahování kladky a tlaky.',
+    keys: ['Začni extenzemi nad hlavou', 'Přidej stahování kladky', 'Tlaky počítej jako půl série', 'Loket při každém opakování úplně propni'],
   },
   forearms: {
     name: 'Předloktí',
-    tagline: 'Úchop, zápěstí a ohybač lokte, o kterém se nemluví.',
+    tagline: 'Svaly předloktí drží činku a hýbou zápěstím. Sval vřetenní pažní navíc ohýbá loket.',
     overview:
-      'Předloktí dostanou hodně práce z těžkých tahů a výdrží. Sval vřetenní pažní trénují kladivové zdvihy; ohybače a natahovače zápěstí můžeš doplnit lehkými zdvihy zápěstí s vyšším počtem opakování, když zaostává úchop nebo objem.',
-    keys: ['Kladivové zdvihy pro sval vřetenní pažní', 'Zdvihy zápěstí dlaněmi nahoru i dolů, 15–25 opakování', 'Mrtvý tah bez trhaček, kdykoli to jde'],
+      'Dost práce dostanou už při těžkých tazích a držení činek. Sval vřetenní pažní trénují kladivové zdvihy. Když ti zaostává úchop nebo objem předloktí, přidej zdvihy zápěstí s lehkou váhou a vysokým počtem opakování.',
+    keys: ['Kladivové zdvihy na sval vřetenní pažní', 'Zdvihy zápěstí dlaněmi nahoru i dolů, 15–25 opakování', 'Mrtvý tah bez trhaček, dokud osu udržíš'],
   },
   core: {
     name: 'Břicho a střed těla',
-    tagline: 'Ohni, otoč a odolej.',
+    tagline: 'Přímý sval břišní ohýbá trup dopředu, šikmé svaly ho otáčejí a uklánějí.',
     overview:
-      'Přímý sval břišní ohýbá páteř, šikmé svaly ji otáčejí a uklánějí. Trénuj je se zátěží a progresí jako každý jiný sval: zkracovačky se zátěží, zvedání nohou s podsazením pánve a dřevorubce. Jestli je uvidíš, závisí na tělesném tuku, a ten řídí strava.',
-    keys: ['Zatížená flexe páteře (zkracovačky na kladce)', 'Zvedání nohou: podsaď pánev', 'Rotace pro šikmé svaly', 'Břicho se dělá v posilovně, odhaluje se v kuchyni'],
+      'Břicho trénuj se zátěží jako každý jiný sval: zkracovačky na kladce, zvedání nohou s podsazením pánve a dřevorubec. Jestli je vidět, záleží hlavně na tělesném tuku, tedy na tom, co jíš.',
+    keys: ['Zkracovačky na kladce se zátěží', 'Zvedání nohou s podsazením pánve nahoře', 'Dřevorubec na šikmé svaly', 'O tom, jestli je břicho vidět, rozhoduje tělesný tuk'],
   },
   legs: {
     name: 'Nohy a hýždě',
-    tagline: 'Natahovače kolene, natahovače kyčle a lýtka.',
+    tagline: 'Kvadricepsy natahují koleno, hýždě a hamstringy kyčel a lýtka zvedají patu.',
     overview:
-      'Nohy mají čtyři úkoly: propnout koleno (čtyřhlavý sval), propnout kyčel (hýždě, zadní stehenní svaly, velký přitahovač), ohnout koleno (zadní stehenní svaly) a propnout chodidlo (lýtka). Dřep nebo hex osa plus rumunský mrtvý tah pokryjí většinu; předkopávání a zakopávání vsedě zaplní mezery, které vícekloubové cviky nechávají.',
-    keys: ['Dřep / hex osa pro čtyřhlavý sval, hýždě a přitahovače', 'Rumunský mrtvý tah + zakopávání vsedě pro obě funkce zadních stehen', 'Předkopávání pro přímý sval stehenní', 'Lýtka: pauza v protažení'],
+      'Většinu nohou pokryje dřep nebo tah s hex osou a k tomu rumunský mrtvý tah. V desetitýdenní studii ale po dřepech nenarostl přímý sval stehenní ani hamstringy, proto přidej předkopávání a zakopávání vsedě.',
+    keys: ['Dřep nebo hex osa na kvadricepsy, hýždě a přitahovače', 'Rumunský mrtvý tah a zakopávání vsedě na hamstringy', 'Předkopávání na přímý sval stehenní', 'Lýtka: dole v protažení vydrž'],
   },
 };
 
 export const CS_PROGRAM: Record<string, { day: string; title: string; cardio: string }> = {
   day1: { day: 'Pondělí', title: 'Záda a biceps', cardio: 'Chůze na pásu do kopce, sklon 12 %, 20 min' },
-  day2: { day: 'Středa', title: 'Nohy a ramena', cardio: 'Regenerace: volitelně procházka nebo lehké kolo' },
+  day2: { day: 'Středa', title: 'Nohy a ramena', cardio: 'Regenerace: když chceš, procházka nebo lehké kolo' },
   day3: { day: 'Pátek', title: 'Prsa a triceps', cardio: 'Plavání, asi 2 h po posilování (nebo později týž den)' },
 };
 
 export const CS_RULES = [
   { title: 'Rozcvička', text: '1–2 lehké série před prvním cvikem na každý sval.' },
-  { title: 'Úsilí', text: 'Skonči 1–2 opakování před selháním; poslední série izolovaných cviků může jít do selhání.' },
-  { title: 'Progrese', text: 'Když všechny série dosáhnou horní hranice opakování, příště přidej váhu.' },
+  { title: 'Úsilí', text: 'Skonči 1–2 opakování před selháním. Poslední série izolovaného cviku může jít až do selhání.' },
+  { title: 'Progrese', text: 'Když ve všech sériích dáš horní hranici opakování, příště přidej váhu.' },
   { title: 'Pauzy', text: '2–3 min u vícekloubových cviků, 1–2 min u izolovaných.' },
   { title: 'Odlehčení', text: 'Každých 6–8 týdnů jeden lehký týden s polovičním počtem sérií.' },
-  { title: 'Výživa', text: 'Bílkoviny 1,6–2,2 g/kg denně, 7–9 h spánku, malý přebytek (+200–300 kcal) pro růst.' },
+  { title: 'Výživa', text: 'Bílkoviny 1,6–2,2 g/kg denně, 7–9 h spánku a pro růst malý přebytek (+200–300 kcal).' },
 ];
 
 export const CS_PRINCIPLES: Record<string, Pick<Principle, 'title' | 'short' | 'body' | 'takeaway'>> = {
   tension: {
     title: 'Mechanické napětí',
-    short: 'Svaly rostou, když vyvíjejí velkou sílu.',
+    short: 'Svalová vlákna rostou, když tvrdě pracují proti zátěži.',
     body:
-      'Hlavním signálem k růstu je napětí ve svalových vláknech, když se stahují proti dostatečně těžké zátěži. Posledních pár opakování těžké série je chvíle, kdy pracuje nejvíc vláken najednou. Proto na úsilí záleží víc než na přesné váze na ose.',
-    takeaway: 'Vyber zátěž, kterou ovládáš, a každou sérii dotáhni blízko k selhání.',
+      'Hlavní podnět k růstu je napětí ve svalových vláknech, když se stahují proti zátěži. V posledních opakováních těžké série pracuje nejvíc vláken najednou, takže na úsilí záleží víc než na přesné váze na ose.',
+    takeaway: 'Vezmi váhu, kterou máš pod kontrolou, a každou sérii dotáhni blízko k selhání.',
   },
   failure: {
     title: 'Trénuj blízko selhání',
-    short: '0–3 opakování v rezervě je ideál.',
+    short: 'Většinu sérií ukonči s 0–3 opakováními v rezervě.',
     body:
-      'Série ukončené daleko od selhání budují méně svalů. Jít úplně do selhání není nutné a stojí víc únavy. Rozumný kompromis: u vícekloubových cviků skonči 1–2 opakování před selháním, izolované cviky můžeš dotáhnout do selhání.',
-    takeaway: 'Když bys zvládl ještě 5 opakování, série se skoro nepočítala.',
+      'Po sériích ukončených daleko od selhání svaly rostou míň, ale až do selhání chodit nemusíš. V osmitýdenní studii s trénovanými lidmi narostly kvadricepsy stejně, i když série skončila 1–2 opakování předem, a únava byla menší. Rozumné je nechat si u vícekloubových cviků 1–2 opakování v rezervě a do selhání jít jen v poslední sérii izolovaného cviku.',
+    takeaway: 'Když ti na konci série zbývá ještě 5 opakování, příště přidej váhu nebo opakování.',
   },
   volume: {
     title: 'Týdenní objem',
-    short: '~10–20 těžkých sérií na sval za týden.',
+    short: 'Asi 10–20 těžkých sérií na sval týdně.',
     body:
-      'Víc týdenních sérií přináší víc růstu, ale jen do určité míry a s klesajícím přínosem. Asi 10 těžkých sérií na sval týdně je solidní základ; pokročilí mohou těžit z víc, pokud stíhají regenerovat.',
-    takeaway: 'Počítej těžké série na sval, ne cviky na den. Použij mapu objemu výše.',
+      'Víc sérií týdně znamená větší růst, ale každá další přidá míň. Dobrý začátek je kolem 10 těžkých sérií na sval týdně. Přehled studií na mladých trénovaných mužích doporučuje 12–20.',
+    takeaway: 'Počítej těžké série na každý sval. U plánu výše už jsou sečtené.',
   },
   frequency: {
     title: 'Frekvence',
-    short: 'Každý sval zhruba dvakrát týdně.',
+    short: 'Do dvou tréninků týdně se série vejdou snáz.',
     body:
-      'Trénink svalu dvakrát týdně obvykle vychází lépe než jednou, když se objem rozloží, hlavně proto, že série jsou čerstvější a kvalitnější. Proto se střední ramena a břicho objevují v programu ve dvou dnech.',
-    takeaway: 'Velký týdenní objem rozděl do 2 tréninků.',
+      'Na počtu sérií za týden záleží víc než na tom, do kolika dnů je rozdělíš. Dva tréninky pomůžou hlavně tehdy, když je sérií tolik, že by ty poslední už stály za málo. V tomhle plánu mají střední a zadní delty a břicho přímou práci ve dvou dnech, většina ostatních svalů v jednom.',
+    takeaway: 'Když na jeden sval vychází víc než asi 10 těžkých sérií za den, přesuň část na jiný den.',
   },
   length: {
-    title: 'Trénuj v protažení',
-    short: 'Dlouhá délka svalu je silný podnět.',
+    title: 'Rozsah a protažení',
+    short: 'Zátěž v protažení některým svalům pomáhá.',
     body:
-      'Cviky, které zatěžují sval v protažené poloze, opakovaně vedou k většímu růstu: zakopávání vsedě oproti vleže, triceps nad hlavou oproti stahování kladky, hluboký rozsah oproti mělkému. Spodní část každého opakování kontroluj, neodrážej se z ní.',
-    takeaway: 'Vybírej cviky, které jsou nejtěžší, když je sval dlouhý, a nikdy nevynechávej spodní polovinu.',
+      'Některé cviky, které zatěžují sval v protažení, vedly k většímu růstu: zakopávání vsedě oproti vleže, triceps nad hlavou oproti paži u těla, výpony ve stoje oproti vsedě (u dvojhlavého svalu lýtkového) a hluboké dřepy oproti polovičním (u hýždí). Jinde to rozdíl neudělalo, třeba u bicepsových zdvihů, upažování nebo dřepů na kvadricepsy. U trénovaných lidí vyšla podobně i částečná opakování v protažení a plný rozsah.',
+    takeaway: 'Cvič v plném rozsahu a protažení nezkracuj.',
   },
   reps: {
     title: 'Počet opakování',
-    short: '5–30 opakování funguje, když jsou série těžké.',
+    short: 'Svaly rostou po pěti i po třiceti opakováních, když je série těžká.',
     body:
-      'Těžké i lehké zátěže budují podobně svaly, když série končí blízko selhání. 6–12 opakování u vícekloubových cviků a 10–20 u izolovaných je prostě nejefektivnější a ke kloubům nejšetrnější střední cesta.',
-    takeaway: 'Těžší pro vícekloubové cviky, lehčí pro malé svaly; společné je úsilí.',
+      'Těžká i lehká váha přidá podobně svalů, když série končí blízko selhání. Na maximální sílu jsou lepší těžké váhy. 6–12 opakování u vícekloubových cviků a 10–20 u izolovaných je praktický střed: váhy se dají zvládnout a série se nevlečou.',
+    takeaway: 'Na vícekloubové cviky ber těžší váhy, na malé svaly lehčí, a makej v obou případech.',
   },
   overload: {
     title: 'Progresivní přetížení',
-    short: 'Udělej o kousek víc než minule.',
+    short: 'Jak sílíš, přidávej opakování nebo váhu.',
     body:
-      'Svaly se přizpůsobují nárokům, které na ně klademe, takže nároky musí časem růst: víc opakování se stejnou váhou, pak víc váhy. Používej dvojitou progresi: když každá série dosáhne horní hranice opakování, přidej zátěž.',
-    takeaway: 'Zapisuj si tréninky. Co se měří, to se zlepšuje.',
+      'Svaly se přizpůsobí tomu, co po nich chceš, takže zátěž musí časem růst. V osmitýdenní studii fungovalo přidávání opakování i přidávání váhy. Tenhle plán používá dvojitou progresi: přidávej opakování, dokud ve všech sériích nedáš horní hranici, a pak přidej váhu.',
+    takeaway: 'Zapisuj si váhy a opakování, ať víš, co máš příště překonat.',
   },
   recovery: {
     title: 'Regenerace a bílkoviny',
-    short: 'Růst se děje mezi tréninky.',
+    short: 'Jez dost bílkovin a spi 7–9 hodin.',
     body:
-      'Příjem bílkovin kolem 1,6 g na kg tělesné hmotnosti denně pokryje většinu lidí, jako bezpečný horní cíl až ~2,2 g/kg. Spi 7–9 hodin a pro nabírání svalů jez v malém přebytku. Odlehčený týden každých 6–8 týdnů smaže nahromaděnou únavu.',
-    takeaway: 'Cvič, jez dost bílkovin, spi. Opakuj.',
+      'Kolem 1,6 g bílkovin na kilo tělesné váhy denně stačí většině lidí. Někdo jde pro jistotu až na 2,2 g/kg, ale nutné to není. Spi 7–9 hodin, a když chceš nabírat, jez o trochu víc, než spálíš. Siloví sportovci a kulturisté v jednom průzkumu zařazovali lehčí týden zhruba po 5–6 týdnech, aby zvládli únavu. V kontrolované studii týden úplného volna žádné svaly nepřidal, takže ho ber jako odpočinek.',
+    takeaway: 'Při 75 kg tělesné váhy je 1,6 g/kg celkem 120 g bílkovin denně.',
   },
 };
