@@ -4,19 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Muscle Atlas</title>
-    <meta name="description" content="An interactive map of the body: where each muscle sits, which movement trains it and how to do the exercises well.">
-    <meta name="theme-color" content="#f6f6f3">
+    <meta name="description" content="A 3D map of the muscles. See where each one attaches, what it does and real people doing the exercises that train it.">
+    <meta name="theme-color" content="#f3f5f5">
     <meta name="author" content="Adam Picka">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Muscle Atlas">
-    <meta property="og:description" content="A map of the muscles you train, and how to train them.">
+    <meta property="og:description" content="A 3D map of the muscles, with real people doing the exercises that train them.">
+    <meta property="og:image" content="%SITE%/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <script>try{var d=document.documentElement,t=localStorage.getItem('ma-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(t==='dark')document.querySelector('meta[name="theme-color"]').setAttribute('content','#0e0e0f')}catch(e){}</script>
+    <script src="./theme.js"></script>
     %APP_CSS%
     <script type="module" src="%APP_JS%"></script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>Muscle Atlas needs JavaScript to draw the body map.</noscript>
+    <noscript>Muscle Atlas needs JavaScript to draw the 3D body.</noscript>
   </body>
 </html>

@@ -1,9 +1,9 @@
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import path from 'node:path';
 import { context, type Plugin } from 'esbuild';
-import { clean, dist, esbuildOptions, writeShell } from './shared.ts';
+import { clean, dist, esbuildOptions, root, writeShell } from './shared.ts';
 import trackHandler from '../api/track.ts';
 import statsHandler from '../api/stats.ts';
 
@@ -40,7 +40,13 @@ const MIME: Record<string, string> = {
   '.webp': 'image/webp',
   '.txt': 'text/plain; charset=utf-8',
   '.json': 'application/json',
+  '.jpg': 'image/jpeg',
+  '.glb': 'model/gltf-binary',
 };
+
+// `npm start` answers with the same security headers as Vercel, so a broken policy shows up here first.
+const vercel = JSON.parse(await readFile(path.join(root, 'vercel.json'), 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+const secure = watch ? {} : Object.fromEntries(vercel.headers.at(-1)!.headers.filter((h) => !h.key.startsWith('Strict')).map((h) => [h.key, h.value]));
 
 const apiRoutes: Record<string, { fetch(r: Request): Promise<Response> | Response }> = {
   '/api/track': trackHandler,
@@ -92,7 +98,7 @@ createServer(async (req, res) => {
   }
   try {
     await stat(file);
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] ?? 'application/octet-stream' });
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] ?? 'application/octet-stream', ...secure });
     createReadStream(file).pipe(res);
   } catch {
     res.writeHead(404).end('Not found');

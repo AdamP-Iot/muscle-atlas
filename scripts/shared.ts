@@ -13,7 +13,10 @@ export function esbuildOptions(dev: boolean): BuildOptions {
     entryNames: dev ? '[name]' : '[name]-[hash]',
     bundle: true,
     format: 'esm',
-    splitting: false,
+    splitting: true,
+    chunkNames: '[name]-[hash]',
+    assetNames: '[name]-[hash]',
+    loader: { '.woff2': 'file' },
     target: ['es2022', 'safari15'],
     jsx: 'automatic',
     minify: !dev,
@@ -34,12 +37,15 @@ export async function writeShell(meta: Metafile, opts: { dev: boolean }) {
     recursive: true,
     filter: (src) => !src.endsWith('index.html'),
   });
-  const outputs = Object.keys(meta.outputs).map((p) => path.relative(dist, path.resolve(root, p)));
-  const js = outputs.find((p) => p.endsWith('.js'));
-  const css = outputs.find((p) => p.endsWith('.css'));
+  const [entry, { cssBundle }] = Object.entries(meta.outputs).find(([, o]) => o.entryPoint) ?? ['', { cssBundle: undefined }];
+  const inDist = (p?: string) => p && path.relative(dist, path.resolve(root, p));
+  const js = inDist(entry);
+  const css = inDist(cssBundle);
   if (!js) throw new Error('No JS output produced');
   let html = await readFile(path.join(publicDir, 'index.html'), 'utf8');
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   html = html
+    .replaceAll('%SITE%', host ? `https://${host}` : '.')
     .replace('%APP_JS%', `./${js.split(path.sep).join('/')}`)
     .replace('%APP_CSS%', css ? `<link rel="stylesheet" href="./${css.split(path.sep).join('/')}">` : '');
   if (opts.dev) {
