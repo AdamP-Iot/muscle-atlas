@@ -42,7 +42,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Pull the shoulder blades down first.', 'Drive the elbows down to the ribs.', 'Clear the chin over the bar.', 'Lower all the way to a dead hang.'],
     cues: ['Elbows to the hips', 'Ribs down, no swinging'],
     mistakes: ['Kipping', 'Half reps', 'Shrugging at the top'],
-    why: 'A body-weight vertical pull with a huge stretch at the bottom. Add weight once you can do 12 clean reps.',
+    why: 'A body-weight vertical pull with a full stretch at the bottom. Add weight once you can do 12 clean reps.',
     anim: {
       rig: 'front', view: 'back', anchor: 'wrist',
       path: [fp({ arm: [172, 0, 177, 0], leg: [4, 0, 14, 0] }), fp({ arm: [58, -12, 166, 18], leg: [10, 0, 24, 0] })],
@@ -126,7 +126,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Arms long in front.', 'Pull the rope toward your face, splitting it apart.', 'Finish with elbows high and knuckles pointing up ("double biceps").', 'Return slowly.'],
     cues: ['Pull apart, not just back', 'Knuckles to the ceiling at the end'],
     mistakes: ['Too heavy, leaning back', 'No rotation at the end'],
-    why: 'Trains the rear delts and the rotator cuff together, which balances all the pressing and keeps shoulders healthy.',
+    why: 'Trains the rear delts and the rotator cuff together. Chest presses barely work the rear delts.',
     anim: {
       rig: 'side', anchor: 'ankle',
       path: [sp({ upperArm: 84, forearm: 86 }), sp({ upperArm: 96, uaScale: 0.35, forearm: 172 })],
@@ -149,9 +149,9 @@ export const EXERCISES: Exercise[] = [
     sets: '3', reps: '10–15', rest: '1–1.5 min',
     setup: ['Dumbbells at your sides, palms facing in.', 'Stand tall, chin neutral.'],
     steps: ['Shrug straight up as high as possible.', 'Pause 1 s at the top.', 'Lower to a full stretch.'],
-    cues: ['Ears to shoulders, not shoulders to ears', 'No rolling'],
+    cues: ['Shoulders to ears, not ears to shoulders', 'No rolling'],
     mistakes: ['Rolling the shoulders', 'Tiny partial reps'],
-    why: 'Dumbbells at the sides let the shoulders travel straight up, the exact line of the upper trap fibres.',
+    why: 'Dumbbells let the shoulders travel straight up with no bar in the way. The upper trap fibres run mostly sideways to the collarbone, so a shrug with the arms about 30° out to the side is a good variation.',
     anim: {
       rig: 'front', view: 'front',
       path: [fp({ arm: [5, 0, 5, 0], shrug: 0 }), fp({ arm: [5, 0, 5, 0], shrug: 15 })],
@@ -173,7 +173,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Let the arm hang slightly behind you, biceps stretched.', 'Curl the hand to the shoulder without moving the elbow forward.', 'Turn the pinky up at the top.', 'Lower slowly to a full stretch.'],
     cues: ['Elbow stays behind the body', 'Full stretch every rep'],
     mistakes: ['Letting the elbow swing forward', 'Leaning to cheat the weight'],
-    why: 'With the shoulder extended, the long head of the biceps is lengthened, and the cable keeps tension where dumbbells would be easy.',
+    why: 'With the arm behind the body the biceps is stretched at the shoulder, and the cable keeps pulling at the bottom, where a dumbbell would be easy.',
     anim: {
       rig: 'side', anchor: 'ankle',
       path: [sp({ torso: 176, upperArm: -26, forearm: -24 }), sp({ torso: 176, upperArm: -22, forearm: 120 })],
@@ -198,7 +198,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Start with arms straight.', 'Curl the rope up, thumbs leading.', 'Squeeze at the top.', 'Lower slowly.'],
     cues: ['Thumbs up the whole time', 'Elbows glued to the ribs'],
     mistakes: ['Swinging', 'Wrists bending'],
-    why: 'In a neutral grip the biceps is less efficient, so the brachialis and brachioradialis do more of the work: thicker arms and forearms.',
+    why: 'In a neutral grip the biceps is less active, so more of the work goes to the brachialis and brachioradialis.',
     anim: {
       rig: 'side', anchor: 'ankle',
       path: [sp({ upperArm: 4, forearm: 5 }), sp({ upperArm: 8, forearm: 138 })],
@@ -224,7 +224,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Start tall with a slight stretch in the abs.', 'Curl the ribs toward the pelvis, rounding the spine.', 'Exhale hard and squeeze.', 'Uncurl slowly.'],
     cues: ['Elbows to the knees', 'Round the spine, do not hinge the hips'],
     mistakes: ['Sitting back on the heels', 'Pulling with the arms'],
-    why: 'Lets you load spinal flexion and add weight over time: progressive overload for the abs.',
+    why: 'You can load the crunch and add weight in small steps, the same way as on any other exercise.',
     anim: {
       rig: 'side', anchor: 'knee',
       path: [
@@ -249,7 +249,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Raise the legs to hip height.', 'Keep going by curling the pelvis toward the ribs.', 'Lower slowly without swinging.'],
     cues: ['Curl, do not just lift', 'No swinging'],
     mistakes: ['Using momentum', 'Stopping at 90° (that is mostly hip flexors)'],
-    why: 'The pelvic curl at the top is what makes this an ab exercise, specifically for the lower part of the rectus abdominis.',
+    why: 'The pelvic curl at the top is what makes this an ab exercise. It works the whole rectus abdominis, upper and lower part.',
     anim: {
       rig: 'side', anchor: 'wrist',
       path: [
@@ -275,7 +275,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Brace hard, take the slack out of the bar.', 'Push the floor away with your legs.', 'Finish by squeezing the glutes, standing tall.', 'Lower by sitting back down, under control.'],
     cues: ['Push the floor away', 'Chest up, hips and shoulders rise together'],
     mistakes: ['Hips shooting up first', 'Rounding the back', 'Leaning back at lockout'],
-    why: 'The load sits in line with your centre of mass, so the back is more upright than in a barbell deadlift: more quads, less spinal stress, easy to load heavy.',
+    why: 'The load sits in line with your centre of mass, so the back is more upright than in a barbell deadlift. The quads do more and the load on the lower back is smaller.',
     anim: {
       rig: 'side', anchor: 'ankle',
       path: [
@@ -306,7 +306,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Push the hips back, bar sliding down the thighs.', 'Stop when the hamstrings are fully stretched (usually around mid-shin).', 'Drive the hips forward to stand tall.', 'Keep the bar close the whole time.'],
     cues: ['Hips back, not down', 'Shins stay vertical', 'Bar drags along the legs'],
     mistakes: ['Squatting the weight down', 'Rounding the back to go lower', 'Bar drifting away from the legs'],
-    why: 'Loads the hamstrings and glutes at long muscle lengths, the position most associated with growth.',
+    why: 'Loads the hamstrings and glutes hard while they are stretched.',
     anim: {
       rig: 'side', anchor: 'ankle',
       path: [sp({ thigh: 30, shin: -6, torso: 115, upperArm: -18, forearm: -18 }), sp({})],
@@ -332,7 +332,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Start from a deep knee bend.', 'Extend until the legs are straight.', 'Squeeze 1 s at the top.', 'Lower slowly into the stretch.'],
     cues: ['Kick slow, lower slower', 'Pull yourself into the seat'],
     mistakes: ['Hips lifting', 'Bouncing at the bottom'],
-    why: 'The only practical way to fully train the rectus femoris, which squats barely grow. Some research suggests the deep (stretched) half is the most productive part.',
+    why: 'Trains the rectus femoris directly, which squats barely grow. In a study of untrained women, the bottom part of the movement gave more growth in some areas of the quads than the top part.',
     anim: {
       rig: 'side', anchor: 'hip',
       path: [
@@ -361,7 +361,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Start with legs straight, feel the stretch.', 'Curl the heels down and back under the seat.', 'Squeeze 1 s.', 'Return slowly to straight legs.'],
     cues: ['Lean forward for more stretch', 'Control the way up'],
     mistakes: ['Lifting the hips', 'Short range of motion'],
-    why: 'Sitting flexes the hip, which stretches the hamstrings; seated curls grew the hamstrings more than lying curls in a head-to-head study.',
+    why: 'Sitting flexes the hip, which stretches the hamstrings; seated curls grew the hamstrings more than lying curls in a direct comparison.',
     anim: {
       rig: 'side', anchor: 'hip',
       path: [
@@ -382,19 +382,19 @@ export const EXERCISES: Exercise[] = [
     name: 'Standing calf raise',
     equipment: 'Machine or step',
     kind: 'isolation',
-    primary: ['gastrocnemius'],
-    secondary: ['soleus'],
+    primary: ['gastrocnemius', 'soleus'],
+    secondary: [],
     motion: 'Plantar flexion with straight knees.',
     sets: '4', reps: '8–15', rest: '1–1.5 min',
     setup: ['Balls of the feet on the edge of the step.', 'Knees straight but not locked hard.'],
     steps: ['Lower the heels as far as possible.', 'Pause 1–2 s in the stretch.', 'Rise as high as possible onto the big toe.', 'Lower slowly.'],
     cues: ['Pause in the stretch', 'No bouncing'],
     mistakes: ['Bouncing out of the bottom', 'Bending the knees'],
-    why: 'Straight knees keep the gastrocnemius long so it does most of the work. The deep stretch at the bottom is the most productive part of the rep.',
+    why: 'Straight knees keep the gastrocnemius long, so it grows far more than from the seated version. The soleus grows about the same from both.',
     anim: {
       rig: 'side', anchor: 'toe',
       path: [sp({ foot: 118 }), sp({ foot: 62 })],
-      glow: [{ seg: 'shin', side: 'back', t: [0.05, 0.5] }, { seg: 'shin', side: 'back', t: [0.45, 0.82], tone: 'secondary' }],
+      glow: [{ seg: 'shin', side: 'back', t: [0.05, 0.5] }, { seg: 'shin', side: 'back', t: [0.45, 0.82] }],
       props: [{ kind: 'rect', x: 10, y: 14, w: 56, h: 24 }, { kind: 'pad', seg: 'torso', side: 'back', t: 1, r: 9 }],
       tempo: [0.8, 0.8, 1.6, 1.4],
     },
@@ -412,7 +412,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Drop the heels into a deep stretch.', 'Pause.', 'Press up as high as possible.', 'Lower slowly.'],
     cues: ['Full range', 'Pause at the bottom'],
     mistakes: ['Tiny, bouncing reps'],
-    why: 'With the knee bent the gastrocnemius goes slack, which isolates the soleus.',
+    why: 'With the knee bent the gastrocnemius goes slack, so most of the work is left to the soleus.',
     anim: {
       rig: 'side', anchor: 'toe',
       path: [
@@ -437,7 +437,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Lift the toes as high as possible.', 'Pause.', 'Lower slowly.'],
     cues: ['Heels stay planted'],
     mistakes: ['Rocking the body'],
-    why: 'Trains the muscle on the front of the shin, which helps balance strong calves and supports the knees and ankles.',
+    why: 'Trains the muscle on the front of the shin, which calf raises leave out.',
     anim: {
       rig: 'side', anchor: 'heel',
       path: [sp({ thigh: 14, shin: 14, torso: 194, foot: 74 }), sp({ thigh: 14, shin: 14, torso: 194, foot: 128 })],
@@ -453,7 +453,7 @@ export const EXERCISES: Exercise[] = [
     kind: 'compound',
     primary: ['glute-max'],
     secondary: ['hamstrings', 'abductors', 'quads-vasti'],
-    motion: 'Hip extension against horizontal load, peaking at full contraction.',
+    motion: 'Hip extension with the load across the hips, hardest at the top.',
     sets: '3', reps: '8–12', rest: '2 min',
     setup: ['Upper back on a bench edge, bar padded over the hips.', 'Feet planted so the shins are vertical at the top.'],
     steps: ['Drop the hips toward the floor.', 'Drive through the heels to lift the hips.', 'Lock out with ribs down and a hard glute squeeze.', 'Lower under control.'],
@@ -506,7 +506,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Raise the arm out to the side, leading with the elbow.', 'Stop at about shoulder height.', 'Lower slowly, keep tension at the bottom.'],
     cues: ['Push the hand out to the wall', 'Shoulders down'],
     mistakes: ['Swinging', 'Shrugging', 'Too heavy'],
-    why: 'Pure shoulder abduction is the side delt\'s main job; cables keep the load on at the bottom of the range.',
+    why: 'Lifting the arm out to the side is the main job of the side delts. A cable also loads the bottom of the range, where a dumbbell is light.',
     anim: {
       rig: 'front', view: 'front',
       path: [fp({ arm: [12, 16, 14, 16] }), fp({ arm: [88, 20, 80, 22] })],
@@ -528,7 +528,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Start with arms in front at shoulder height.', 'Sweep the arms out and back in a wide arc.', 'Stop when the arms are in line with the body.', 'Return slowly.'],
     cues: ['Push out to the walls', 'Do not pinch the shoulder blades hard'],
     mistakes: ['Bending the elbows', 'Using the traps'],
-    why: 'Isolates horizontal abduction, the rear delt\'s specific job, with little help from the back muscles.',
+    why: 'Pulling the arms apart in front of you is the main job of the rear delts, and here the back muscles help only a little.',
     anim: {
       rig: 'front', view: 'back', seated: true,
       path: [fp({ arm: [88, 80, 88, 84], seated: true }), fp({ arm: [88, -6, 88, -8], seated: true })],
@@ -670,7 +670,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Lower the dumbbell deep behind your head.', 'Feel the stretch in the back of the arm.', 'Extend until the arms are straight.'],
     cues: ['Elbows point forward', 'Deep stretch'],
     mistakes: ['Elbows flaring wide', 'Arching the lower back'],
-    why: 'Overhead, the long head is stretched across the shoulder. This position produced markedly more triceps growth than pushdowns.',
+    why: 'With the arm overhead the long head is stretched across the shoulder. In a 2023 study this position gave more triceps growth than extensions with the arm at the side.',
     anim: {
       rig: 'side', anchor: 'ankle',
       path: [sp({ upperArm: 168, forearm: -38 }), sp({ upperArm: 172, forearm: -188 })],
@@ -692,7 +692,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Start with forearms just above parallel.', 'Push down and spread the rope at the bottom.', 'Squeeze the lockout.', 'Return slowly.'],
     cues: ['Only the forearms move', 'Spread the rope'],
     mistakes: ['Elbows moving forward', 'Leaning over the weight'],
-    why: 'Isolates the lateral and medial heads with constant cable tension.',
+    why: 'Trains mainly the lateral and medial heads, and the cable keeps pulling through the whole rep.',
     anim: {
       rig: 'side', anchor: 'ankle',
       path: [sp({ torso: 172, upperArm: -6, forearm: 108 }), sp({ torso: 172, upperArm: -6, forearm: -6 })],
@@ -714,7 +714,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Rotate the torso, pulling the handle diagonally down across the body.', 'Finish beside the opposite hip.', 'Return slowly, resisting the rotation.'],
     cues: ['Turn the ribs, not just the arms', 'Hips mostly quiet'],
     mistakes: ['Bending the arms', 'Twisting from the lower back only'],
-    why: 'Loaded rotation for the obliques, which also improves trunk stability.',
+    why: 'Trains the obliques in rotation with a load you can increase over time.',
     anim: {
       rig: 'front', view: 'front',
       path: [fp({ reach: [72, -64], twist: 0.45 }), fp({ reach: [-50, 92], twist: -0.45 })],
@@ -737,7 +737,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Squeeze the legs together.', 'Pause.', 'Open slowly into the stretch.'],
     cues: ['Sit tall', 'Control the stretch'],
     mistakes: ['Starting too wide', 'Slamming the weights'],
-    why: 'Direct work for the inner thigh; strong adductors support squats and protect the groin.',
+    why: 'Direct work for the inner thigh muscles that pull the legs together.',
     anim: {
       rig: 'front', view: 'front', seated: true,
       path: [fp({ arm: [24, 0, 40, 70], leg: [90, 42, 0, 0], seated: true }), fp({ arm: [24, 0, 40, 70], leg: [90, 86, 0, 0], seated: true })],
@@ -755,11 +755,11 @@ export const EXERCISES: Exercise[] = [
     secondary: ['glute-max'],
     motion: 'Hip abduction: knees push apart.',
     sets: '2–3', reps: '12–20', rest: '1 min',
-    setup: ['Lean the torso slightly forward to bias the upper glutes.'],
+    setup: ['Sit tall or lean slightly forward, whichever feels stronger.'],
     steps: ['Push the knees out.', 'Pause in the open position.', 'Return slowly.'],
     cues: ['Push through the knees', 'Hold the end position'],
     mistakes: ['Rocking the body'],
-    why: 'Trains gluteus medius and minimus, the hip stabilisers that keep the knees tracking well.',
+    why: 'Trains the gluteus medius and minimus, which move the leg out to the side and hold the pelvis level when you stand on one leg.',
     anim: {
       rig: 'front', view: 'front', seated: true,
       path: [fp({ arm: [24, 0, 40, 70], leg: [90, 86, 0, 0], seated: true }), fp({ arm: [24, 0, 40, 70], leg: [90, 44, 0, 0], seated: true })],
@@ -806,7 +806,7 @@ export const EXERCISES: Exercise[] = [
     steps: ['Lower the back of the hand.', 'Lift it up toward the forearm.', 'Lower slowly.'],
     cues: ['Slow and light'],
     mistakes: ['Too heavy'],
-    why: 'Balances the much stronger flexors and helps keep the elbows healthy.',
+    why: 'Direct work for the muscles on the back of the forearm that lift the hand.',
     anim: {
       rig: 'side', anchor: 'hip',
       path: [
