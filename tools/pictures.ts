@@ -1,4 +1,4 @@
-// npx tsx tools/pictures.ts > jobs.json   Lists every picture tools/pictures.py has to draw.
+// Lists every picture tools/pictures.py has to draw.
 import { VIEW } from '../src/body3d/anatomy.ts';
 import { EXERCISES } from '../src/data/exercises.ts';
 import { GROUPS, musclesInGroup } from '../src/data/groups.ts';

@@ -28,7 +28,7 @@ export function LoadBody({ heat, onSelect }: { heat: Partial<Record<MuscleId, st
         if (gone || !canvas.current) return;
         const v = await createViewer({
           canvas: canvas.current, url: new URL('model/body.glb', document.baseURI).href, still, spin: true,
-          dark: root.dataset.theme !== 'light', onSelect: (id) => live.current.onSelect(id),
+          dark: root.dataset.theme !== 'light', onSelect: (id) => id && live.current.onSelect(id),
         });
         if (gone) return v.dispose();
         viewer.current = v;

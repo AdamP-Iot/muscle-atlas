@@ -50,7 +50,7 @@ export function ExercisePlayer({ spec, controls = false, autoPlay = true, classN
   }, [spec]);
 
   useEffect(() => {
-    setInDialog(!!root.current?.closest('[role="dialog"]'));
+    setInDialog(!!root.current?.closest('dialog'));
     if (!root.current || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '80px' });
     io.observe(root.current);

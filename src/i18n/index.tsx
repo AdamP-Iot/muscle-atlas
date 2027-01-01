@@ -59,13 +59,13 @@ function build(lang: Lang): Content {
 const CONTENT: Record<Lang, Content> = { en: build('en'), cs: build('cs') };
 const STRINGS: Record<Lang, Record<UIKey, string>> = { en: UI_EN, cs: UI_CS };
 
-const KEY = 'ma-lang';
+const KEY = 'ma-jazyk';
 const initial = (): Lang => {
   try {
-    return localStorage.getItem(KEY) === 'cs' ? 'cs' : 'en';
-  } catch {
-    return 'en';
-  }
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'cs' || saved === 'en') return saved;
+  } catch {}
+  return /^(cs|sk)\b/i.test(navigator.language) ? 'cs' : 'en';
 };
 
 const Ctx = createContext<{ lang: Lang; toggle: () => void }>({ lang: 'en', toggle: () => {} });
@@ -74,11 +74,14 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(initial);
   useEffect(() => {
     document.documentElement.lang = lang;
+  }, [lang]);
+  const toggle = useCallback(() => {
+    const next = lang === 'en' ? 'cs' : 'en';
+    setLang(next);
     try {
-      localStorage.setItem(KEY, lang);
+      localStorage.setItem(KEY, next);
     } catch {}
   }, [lang]);
-  const toggle = useCallback(() => setLang((l) => (l === 'en' ? 'cs' : 'en')), []);
   const value = useMemo(() => ({ lang, toggle }), [lang, toggle]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

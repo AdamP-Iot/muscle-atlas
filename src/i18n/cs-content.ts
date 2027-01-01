@@ -63,15 +63,15 @@ export const CS_GROUPS: Record<GroupId, Pick<Group, 'name' | 'tagline' | 'overvi
 export const CS_PROGRAM: Record<string, { day: string; title: string; cardio: string }> = {
   day1: { day: 'Pondělí', title: 'Záda a biceps', cardio: 'Chůze na pásu do kopce, sklon 12 %, 20 min' },
   day2: { day: 'Středa', title: 'Nohy a ramena', cardio: 'Regenerace: když chceš, procházka nebo lehké kolo' },
-  day3: { day: 'Pátek', title: 'Prsa a triceps', cardio: 'Plavání, asi 2 h po posilování (nebo později týž den)' },
+  day3: { day: 'Pátek', title: 'Prsa a triceps', cardio: 'Plavání, aspoň 6 h po posilování nebo jiný den' },
 };
 
 export const CS_RULES = [
   { title: 'Rozcvička', text: '1–2 lehké série před prvním cvikem na každý sval.' },
   { title: 'Úsilí', text: 'Skonči 1–2 opakování před selháním. Poslední série izolovaného cviku může jít až do selhání.' },
   { title: 'Progrese', text: 'Když ve všech sériích dáš horní hranici opakování, příště přidej váhu.' },
-  { title: 'Pauzy', text: '2–3 min u vícekloubových cviků, 1–2 min u izolovaných.' },
-  { title: 'Odlehčení', text: 'Každých 6–8 týdnů jeden lehký týden s polovičním počtem sérií.' },
+  { title: 'Pauzy', text: '2–3 min u vícekloubových cviků, asi 1,5 min u izolovaných.' },
+  { title: 'Odlehčení', text: 'Když se zasekneš nebo jsi unavený, obvykle po 6–8 týdnech: stejné dny, poloviční počet sérií.' },
   { title: 'Výživa', text: 'Bílkoviny 1,6–2,2 g/kg denně, 7–9 h spánku a pro růst malý přebytek (+200–300 kcal).' },
 ];
 
@@ -94,14 +94,14 @@ export const CS_PRINCIPLES: Record<string, Pick<Principle, 'title' | 'short' | '
     title: 'Týdenní objem',
     short: 'Asi 10–20 těžkých sérií na sval týdně.',
     body:
-      'Víc sérií týdně znamená větší růst, ale každá další přidá míň. Dobrý začátek je kolem 10 těžkých sérií na sval týdně. Přehled studií na mladých trénovaných mužích doporučuje 12–20.',
+      'Víc sérií týdně znamená větší růst, ale každá další přidá míň. Dobrý začátek je kolem 10 těžkých sérií na sval týdně. Přehled studií na mladých trénovaných mužích doporučuje 12–20. Pár svalů je v plánu těsně pod deseti. I míň sérií funguje, jen sval roste o něco pomaleji.',
     takeaway: 'Počítej těžké série na každý sval. U plánu výše už jsou sečtené.',
   },
   frequency: {
     title: 'Frekvence',
     short: 'Do dvou tréninků týdně se série vejdou snáz.',
     body:
-      'Na počtu sérií za týden záleží víc než na tom, do kolika dnů je rozdělíš. Dva tréninky pomůžou hlavně tehdy, když je sérií tolik, že by ty poslední už stály za málo. V tomhle plánu mají střední a zadní delty a břicho přímou práci ve dvou dnech, většina ostatních svalů v jednom.',
+      'Na počtu sérií za týden záleží víc než na tom, do kolika dnů je rozdělíš. Dva tréninky pomůžou hlavně tehdy, když je sérií tolik, že by ty poslední už stály za málo. V tomhle plánu mají boční a zadní ramena a břicho přímou práci ve dvou dnech, většina ostatních svalů v jednom.',
     takeaway: 'Když na jeden sval vychází víc než asi 10 těžkých sérií za den, přesuň část na jiný den.',
   },
   length: {

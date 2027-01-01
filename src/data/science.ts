@@ -31,7 +31,7 @@ export const PRINCIPLES: Principle[] = [
     title: 'Weekly volume',
     short: 'About 10–20 hard sets per muscle per week.',
     body:
-      'More weekly sets give more growth, but each extra set adds less. Around 10 hard sets per muscle per week is a good starting point. A review of studies on young trained men recommends 12–20.',
+      'More weekly sets give more growth, but each extra set adds less. Around 10 hard sets per muscle per week is a good starting point. A review of studies on young trained men recommends 12–20. A few muscles in the plan sit just under ten. Fewer sets still work, the muscle only grows a little slower.',
     takeaway: 'Count hard sets per muscle. The plan above already has them added up.',
     refs: [0, 11, 13],
   },

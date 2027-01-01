@@ -229,7 +229,7 @@ export const MUSCLES: Muscle[] = [
   },
   {
     id: 'erectors',
-    name: 'Spinal erectors',
+    name: 'Lower back',
     latin: 'Erector spinae',
     group: 'back',
     sub: 'Lower back',
@@ -371,7 +371,7 @@ export const MUSCLES: Muscle[] = [
 
   {
     id: 'rectus-abdominis',
-    name: 'Abs (rectus abdominis)',
+    name: 'Abs',
     latin: 'Rectus abdominis',
     group: 'core',
     location: 'Two vertical bands down the front of the belly, divided by tendons into the "six-pack".',
@@ -406,7 +406,7 @@ export const MUSCLES: Muscle[] = [
 
   {
     id: 'quads-rf',
-    name: 'Rectus femoris',
+    name: 'Quads, front head',
     latin: 'Rectus femoris',
     group: 'legs',
     sub: 'Quadriceps',
@@ -425,7 +425,7 @@ export const MUSCLES: Muscle[] = [
   },
   {
     id: 'quads-vasti',
-    name: 'Vastus lateralis & medialis',
+    name: 'Quads, outer and inner',
     latin: 'Vastus lateralis, medialis et intermedius',
     group: 'legs',
     sub: 'Quadriceps',
@@ -437,7 +437,7 @@ export const MUSCLES: Muscle[] = [
     howToTrain: 'Squats, hex-bar deadlifts, leg presses and leg extensions. Use the deepest range you can control. In a 10-week study full and half squats grew the quads about equally, while full squats grew the glutes and adductors more (Kubo et al., 2019).',
     tips: ['Let the knees travel forward over the toes. For healthy knees that is fine, and it trains the quads more.', 'Go as deep as you can while keeping a neutral spine.'],
     mistakes: ['Cutting the depth just to lift more weight', 'Knees caving in'],
-    exercises: ['hex-bar-deadlift', 'leg-extension'],
+    exercises: ['hex-bar-deadlift', 'leg-press', 'leg-extension'],
     weeklySets: [10, 20],
   },
   {
@@ -461,7 +461,7 @@ export const MUSCLES: Muscle[] = [
   },
   {
     id: 'glute-max',
-    name: 'Gluteus maximus',
+    name: 'Glutes',
     latin: 'Gluteus maximus',
     group: 'legs',
     sub: 'Glutes',
@@ -473,7 +473,7 @@ export const MUSCLES: Muscle[] = [
     howToTrain: 'Deep squats, hex-bar deadlifts, RDLs and hip thrusts. Deep hip flexion stretches the glutes, while hip thrusts load the fully contracted position.',
     tips: ['Squeeze the glutes to finish every hinge, without over-arching the back.', 'Go deep: in a 10-week study full squats grew the glutes more than half squats.'],
     mistakes: ['Finishing the lift with the lower back', 'Shallow range of motion'],
-    exercises: ['hex-bar-deadlift', 'rdl', 'hip-thrust'],
+    exercises: ['hex-bar-deadlift', 'rdl', 'leg-press', 'hip-thrust'],
     weeklySets: [6, 16],
   },
   {
@@ -507,12 +507,12 @@ export const MUSCLES: Muscle[] = [
     howToTrain: 'Deep squats and hex-bar deadlifts train the adductor magnus hard. Add the adduction machine for direct work.',
     tips: ['Start the adduction machine at a comfortable stretch and widen it over weeks.'],
     mistakes: ['Starting too wide and straining the groin'],
-    exercises: ['hip-adduction', 'hex-bar-deadlift', 'rdl'],
+    exercises: ['hip-adduction', 'leg-press', 'hex-bar-deadlift', 'rdl'],
     weeklySets: [0, 12],
   },
   {
     id: 'gastrocnemius',
-    name: 'Gastrocnemius',
+    name: 'Calves, upper',
     latin: 'Gastrocnemius',
     group: 'legs',
     sub: 'Calves',
@@ -531,7 +531,7 @@ export const MUSCLES: Muscle[] = [
   },
   {
     id: 'soleus',
-    name: 'Soleus',
+    name: 'Calves, lower',
     latin: 'Soleus',
     group: 'legs',
     sub: 'Calves',
@@ -548,7 +548,7 @@ export const MUSCLES: Muscle[] = [
   },
   {
     id: 'tibialis',
-    name: 'Tibialis anterior',
+    name: 'Shins',
     latin: 'Tibialis anterior',
     group: 'legs',
     sub: 'Shin',

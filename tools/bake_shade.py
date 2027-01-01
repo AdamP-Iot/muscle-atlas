@@ -1,9 +1,5 @@
 """Works out how much light reaches every point of the body and stores it in the vertex colours.
 
-    pip install numpy trimesh embreex
-    python tools/bake_shade.py body.raw.glb body.shaded.glb
-    npx gltfpack -i body.shaded.glb -o public/model/body.glb -cc -kn -km -vp 14 -vn 8 -vc 5
-
 Red: the whole body is on. Green: the surface muscles are off. Blue: only this part and the bones.
 The viewer blends the three, so deep muscles do not stay dark once the ones above them are gone.
 """

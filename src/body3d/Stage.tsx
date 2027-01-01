@@ -21,13 +21,15 @@ export function Stage({ selected, tones, onSelect, onDetails }: {
   selected: MuscleId[];
   /** The muscles an open exercise works. */
   tones?: Partial<Record<MuscleId, Tone>>;
-  onSelect(id: MuscleId): void;
+  /** Null: nothing, the whole body again. */
+  onSelect(id: MuscleId | null): void;
   onDetails(): void;
 }) {
   const t = useT();
   const { MUSCLE_BY_ID } = useContent();
   const still = useReducedMotion();
   const wide = useMedia('(min-width: 60rem)');
+  const fine = useMedia('(pointer: fine)');
   const canvas = useRef<HTMLCanvasElement>(null);
   const label = useRef<HTMLParagraphElement>(null);
   const line = useRef<SVGLineElement>(null);
@@ -38,6 +40,8 @@ export function Stage({ selected, tones, onSelect, onDetails }: {
   const [share, setShare] = useState(0);
   const [peel, setPeel] = useState(0);
   const [side, setSide] = useState('front');
+  const [whole, setWhole] = useState(true);
+  const [help, setHelp] = useState(true);
   const [tip, setTip] = useState<{ id: MuscleId; x: number; y: number } | null>(null);
   const state = { selected: tones ? [] : selected, tones, peel: tones ? 0 : peel, room: wide ? (tones ? .4 : .58) : 1 };
   const live = useRef(state);
@@ -60,7 +64,13 @@ export function Stage({ selected, tones, onSelect, onDetails }: {
           dark: isDark(),
           onProgress: (n) => !gone && setShare(n),
           onHover: (id, x, y) => setTip(id && { id, x, y }),
-          onSelect: (id) => select.current(id),
+          onSelect: (id) => {
+            setHelp(false);
+            if (!id && !live.current.selected.length) viewer.current?.reset();
+            select.current(id);
+          },
+          onTouched: () => setHelp(false),
+          onWhole: setWhole,
           onFacing: (a) => setSide(facing(a)),
           onAnchor: (x, y, on) => {
             const box = label.current;
@@ -68,8 +78,11 @@ export function Stage({ selected, tones, onSelect, onDetails }: {
             const h = canvas.current!.clientHeight, w = canvas.current!.clientWidth * (live.current.room ?? 1);
             const left = Math.max(20, Math.min(w * .08, 90)), top = Math.max(150, Math.min(h * .27, y - 70));
             box.style.transform = `translate(${left}px, ${top}px)`;
-            line.current.setAttribute('x1', String(left + box.offsetWidth + 10));
-            line.current.setAttribute('y1', String(top + 26));
+            // From the side of the label, or from under it when the muscle lies below.
+            const right = left + box.offsetWidth + 10;
+            const below = x < right + 20;
+            line.current.setAttribute('x1', String(below ? Math.max(left + 14, Math.min(x, right - 24)) : right));
+            line.current.setAttribute('y1', String(below ? top + box.offsetHeight + 8 : top + 26));
             line.current.setAttribute('x2', String(x));
             line.current.setAttribute('y2', String(y));
             box.parentElement!.dataset.on = String(on);
@@ -107,7 +120,7 @@ export function Stage({ selected, tones, onSelect, onDetails }: {
       )}
       {status !== 'flat' && (
         <div className="stage__view">
-          <canvas ref={canvas} role="img" aria-label={t('stage.aria')} />
+          <canvas ref={canvas} tabIndex={0} role="application" aria-label={t('stage.aria')} />
         </div>
       )}
       {status === 'loading' && (
@@ -124,25 +137,27 @@ export function Stage({ selected, tones, onSelect, onDetails }: {
               <p ref={label}><strong>{one.name}</strong><span>{one.latin}</span></p>
             </div>
           )}
-          <div className="stage__layers switch" role="group" aria-label={t('stage.layers')}>
-            {LAYERS.map(([name, at]) => (
-              <button key={name} type="button" aria-pressed={peel === at} onClick={() => setPeel(at)}>{t(`stage.${name}`)}</button>
-            ))}
+          <div className="stage__layers">
+            <div className="switch" role="group" aria-label={t('stage.layers')}>
+              {LAYERS.map(([name, at]) => (
+                <button key={name} type="button" aria-pressed={peel === at} onClick={() => setPeel(at)}>{t(`stage.${name}`)}</button>
+              ))}
+            </div>
+            <input className="stage__peel" type="range" min={0} max={100} value={Math.round(peel * 100)} aria-label={t('stage.peel')} onChange={(e) => setPeel(Number(e.target.value) / 100)} style={{ '--at': `${peel * 100}%` } as React.CSSProperties} />
           </div>
-          <label className="stage__peel">
-            {t('stage.peel')}
-            <input type="range" min={0} max={100} value={Math.round(peel * 100)} onChange={(e) => setPeel(Number(e.target.value) / 100)} style={{ '--at': `${peel * 100}%` } as React.CSSProperties} />
-          </label>
-          <div className="stage__sides switch" role="group" aria-label={t('stage.sides')}>
-            {SIDES.map(([name, angle]) => (
-              <button key={name} type="button" aria-pressed={side === name} onClick={() => viewer.current?.look(angle)}>{t(`stage.${name}`)}</button>
-            ))}
+          <div className="stage__move">
+            <div className="switch" role="group" aria-label={t('stage.sides')}>
+              {SIDES.map(([name, angle]) => (
+                <button key={name} type="button" aria-pressed={side === name} onClick={() => viewer.current?.look(angle)}>{t(`stage.${name}`)}</button>
+              ))}
+            </div>
+            <div className="switch" role="group" aria-label={t('stage.size')}>
+              <button type="button" onClick={() => viewer.current?.zoom(1.39)} disabled={whole} aria-label={t('stage.out')}>−</button>
+              <button type="button" onClick={() => viewer.current?.zoom(0.72)} aria-label={t('stage.in')}>+</button>
+            </div>
           </div>
-          <div className="stage__zoom">
-            <button type="button" onClick={() => viewer.current?.zoom(0.72)} aria-label={t('stage.in')}>+</button>
-            <button type="button" onClick={() => viewer.current?.zoom(1.39)} aria-label={t('stage.out')}>−</button>
-            <button type="button" className="stage__whole" onClick={() => viewer.current?.reset()}>{t('stage.whole')}</button>
-          </div>
+          {!whole && <button type="button" className="stage__whole" onClick={() => viewer.current?.reset()}>{t('stage.whole')}</button>}
+          {help && !tones && !selected.length && <p className="stage__help">{t(fine ? 'stage.helpMouse' : 'stage.helpTouch')}</p>}
           {tones && <p className="stage__note">{t('stage.load')}</p>}
           {tip && !selected.includes(tip.id) && (
             <p className="stage__tip" style={{ left: tip.x, top: tip.y }}>{MUSCLE_BY_ID[tip.id].name}</p>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Stage, hint } from '../body3d/Stage';
+import { COVERED_BY } from '../body3d/anatomy';
 import { musclesInGroup } from '../data/groups';
 import type { GroupId, Muscle, MuscleId } from '../data/types';
 import { useContent, useT } from '../i18n';
@@ -38,7 +39,7 @@ export function AtlasSection({ route }: { route: Route }) {
       <Stage
         selected={selected}
         tones={tones}
-        onSelect={(id) => go(muscle?.id === id ? '' : `muscle/${id}`)}
+        onSelect={(id) => go(id ? `muscle/${id}` : '')}
         onDetails={() => panel.current?.scrollIntoView({ behavior: 'smooth',  block: 'start' })}
       />
       </div>
@@ -91,7 +92,8 @@ function GroupPanel({ id, route }: { id: GroupId; route: Route }) {
       <p className="crumbs"><a href="#/">{t('index.all')}</a></p>
       <h1 id="atlas-title" className="panel__name">{g.name}</h1>
       <p className="panel__lead">{g.tagline}</p>
-      <p>{g.overview}</p>
+      <h2>{t('group.exercises')}</h2>
+      <ExerciseList ids={exercises} route={route} />
       <h2>{t('group.muscles')}</h2>
       <ul className="rows">
         {muscles.map((m) => (
@@ -104,18 +106,18 @@ function GroupPanel({ id, route }: { id: GroupId; route: Route }) {
         ))}
       </ul>
       <h2>{t('group.keys')}</h2>
+      <p>{g.overview}</p>
       <ul className="list">{g.keys.map((k) => <li key={k}>{k}</li>)}</ul>
-      <h2>{t('group.exercises')}</h2>
-      <ExerciseList ids={exercises} route={route} />
     </article>
   );
 }
 
 function MusclePanel({ m, route }: { m: Muscle; route: Route }) {
   const t = useT();
-  const { GROUP_BY_ID, EXERCISE_BY_ID } = useContent();
+  const { GROUP_BY_ID, MUSCLE_BY_ID, EXERCISE_BY_ID, lang } = useContent();
   const g = GROUP_BY_ID[m.group];
   const [min, max] = m.weeklySets;
+  const under = (Object.keys(COVERED_BY) as MuscleId[]).filter((id) => COVERED_BY[id]!.includes(m.id));
   return (
     <article>
       <p className="crumbs">
@@ -123,8 +125,11 @@ function MusclePanel({ m, route }: { m: Muscle; route: Route }) {
         <a href={`#/group/${g.id}`}>{g.name}</a>
       </p>
       <h1 id="atlas-title" className="panel__name">{m.name}</h1>
-      <p className="panel__latin" lang="la">{m.latin}</p>
+      <p className="panel__latin">{lang === 'cs' && m.sub ? `${m.sub}, ` : ''}<span lang="la">{m.latin}</span></p>
       <p className="panel__lead">{m.motion}</p>
+      {under.length > 0 && (
+        <p className="panel__under">{t('muscle.under')} {under.map((id, i) => <span key={id}>{i > 0 && ', '}<a href={`#/muscle/${id}`}>{MUSCLE_BY_ID[id].name}</a></span>)}</p>
+      )}
 
       <h2>{t('muscle.best')}</h2>
       <ExerciseList ids={m.exercises.filter((e) => EXERCISE_BY_ID[e])} route={route} muscle={m.id} />

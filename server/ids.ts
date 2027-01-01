@@ -12,7 +12,7 @@ export const GROUP_IDS = ['chest', 'shoulders', 'back', 'biceps', 'triceps', 'fo
 
 export const EXERCISE_IDS = [
   'lat-pulldown', 'pull-up', 'barbell-row', 'cable-row', 'face-pull', 'shrug', 'bayesian-curl',
-  'hammer-curl', 'cable-crunch', 'hanging-leg-raise', 'hex-bar-deadlift', 'rdl', 'leg-extension',
+  'hammer-curl', 'cable-crunch', 'hanging-leg-raise', 'hex-bar-deadlift', 'rdl', 'leg-press', 'leg-extension',
   'leg-curl', 'calf-raise', 'seated-calf-raise', 'tib-raise', 'hip-thrust', 'shoulder-press',
   'lateral-raise', 'rear-delt-fly', 'incline-press', 'db-press', 'machine-fly', 'dips',
   'overhead-extension', 'pushdown', 'woodchop', 'hip-adduction', 'hip-abduction', 'wrist-curl',

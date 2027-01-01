@@ -1,16 +1,16 @@
 import {
   Box3, Color, DirectionalLight, Group, HalfFloatType, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial,
   MeshDepthMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster,
-  RingGeometry, Scene, ShaderMaterial, ShadowMaterial, Spherical, SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+  RingGeometry, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
   type BufferGeometry, type Matrix4,
 } from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import type { MuscleId } from '../data/types';
 import { COVERED_BY, PEEL, SURFACE, VIEW } from './anatomy';
 import { flesh, type PartUniforms } from './material';
@@ -47,7 +47,12 @@ interface Options {
   spin?: boolean;
   onProgress?(share: number): void;
   onHover?(id: MuscleId | null, x: number, y: number): void;
-  onSelect?(id: MuscleId): void;
+  /** Null: a click next to the body. */
+  onSelect?(id: MuscleId | null): void;
+  /** The first time the reader moves the body. */
+  onTouched?(): void;
+  /** Whether the whole body is in the picture. */
+  onWhole?(whole: boolean): void;
   onFacing?(azimuth: number): void;
   onAnchor?(x: number, y: number, visible: boolean): void;
 }
@@ -188,6 +193,7 @@ export async function createViewer(o: Options): Promise<Viewer> {
   for (const source of sources) {
     const { paint, depth, uniforms } = flesh(source.name);
     const mesh = new Mesh(source.geometry, paint);
+    mesh.raycast = acceleratedRaycast;
     mesh.matrixAutoUpdate = false;
     mesh.matrix.copy(source.matrix);
     mesh.name = source.name;
@@ -247,19 +253,20 @@ export async function createViewer(o: Options): Promise<Viewer> {
     composer.addPass(new OutputPass());
   }
 
-  const controls = new OrbitControls(camera, o.canvas);
-  controls.enablePan = false;
-  controls.enableDamping = !o.still;
-  controls.dampingFactor = 0.07;
-  controls.minDistance = 0.45;
-  controls.maxDistance = 6;
-  controls.minPolarAngle = MathUtils.degToRad(35);
-  controls.maxPolarAngle = MathUtils.degToRad(o.spin ? 90 : 118);
-  if (o.spin) { controls.enableZoom = false; controls.minPolarAngle = controls.maxPolarAngle = MathUtils.degToRad(88); }
-  // The page must still scroll: vertical swipes and the wheel belong to it, sideways drags turn the body.
+  // The body stands on a turntable: sideways turns it, up and down moves along it, and the camera cannot roll or get lost.
+  const TILT = [MathUtils.degToRad(o.spin ? 88 : 52), MathUtils.degToRad(o.spin ? 88 : 108)];
+  const NEAREST = .5;
+  interface Shot { r: number; phi: number; theta: number; at: Vector3 }
+  const now: Shot = { r: HOME.distance, phi: MathUtils.degToRad(88), theta: 0, at: HOME.target.clone() };
+  const goal: Shot = { ...now, at: now.at.clone() };
+  let level = now.phi;
+  const place = () => {
+    camera.position.setFromSphericalCoords(now.r, now.phi, now.theta).add(now.at);
+    camera.lookAt(now.at);
+    camera.updateMatrixWorld();
+  };
+  // One finger up or down scrolls the page, sideways turns the body.
   o.canvas.style.touchAction = 'pan-y';
-  const wheel = (e: WheelEvent) => { if (!e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); };
-  o.canvas.addEventListener('wheel', wheel, { capture: true, passive: true });
 
   let dark = o.dark;
   let state: ViewerState = { selected: [] };
@@ -269,7 +276,9 @@ export async function createViewer(o: Options): Promise<Viewer> {
   let peel = 0;
   let intro = o.still || o.spin ? -1 : 0;
   let rest = 0;
-  let flight: { from: Spherical; to: Spherical; a: Vector3; b: Vector3; start: number; ms: number } | null = null;
+  let touched = false, wholeBefore = true;
+  let clicked = 0;
+  let flight: { from: Shot; to: Shot; start: number; ms: number } | null = null;
   const goals = new Map<string, { colour: Color; heat: Color; kept: boolean; opacity: number; light: Vector3 }>();
   for (const name of parts.keys()) goals.set(name, { colour: new Color(), heat: new Color(), kept: false, opacity: 1, light: new Vector3(1, 0, 0) });
 
@@ -343,7 +352,8 @@ export async function createViewer(o: Options): Promise<Viewer> {
     if (bloom) { bloom.strength = dark ? .52 : .16; bloom.threshold = dark ? .82 : 1.05; }
   }
 
-  function boxOf(ids: string[], side: boolean) {
+  /** Side 1 is the left half of the body, -1 the right one, 0 both. */
+  function boxOf(ids: string[], side: number) {
     const box = new Box3();
     const p = new Vector3();
     for (const id of ids) {
@@ -352,27 +362,78 @@ export async function createViewer(o: Options): Promise<Viewer> {
       const pos = mesh.geometry.getAttribute('position');
       for (let i = 0; i < pos.count; i += 3) {
         p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
-        if (!side || p.x > 0.004) box.expandByPoint(p);
+        if (!side || p.x * side > 0.004) box.expandByPoint(p);
       }
     }
     return box;
   }
 
-  function fly(target: Vector3, distance: number, azimuth: number, elevation: number, ms = 1100) {
-    const from = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-    const theta = MathUtils.degToRad(azimuth);
-    const turn = MathUtils.euclideanModulo(theta - from.theta + Math.PI, Math.PI * 2) - Math.PI;
-    const to = new Spherical(distance, MathUtils.degToRad(90 - elevation), from.theta + turn);
+  function tell() {
+    const whole = goal.r > home() * .93;
+    if (whole !== wholeBefore) { wholeBefore = whole; o.onWhole?.(whole); }
+  }
+  const copy = (to: Shot, from: Shot) => { to.r = from.r; to.phi = from.phi; to.theta = from.theta; to.at.copy(from.at); };
+
+  function fly(target: Vector3, distance: number, azimuth: number, elevation: number, ms = 700) {
+    const turn = MathUtils.euclideanModulo(MathUtils.degToRad(azimuth) - now.theta + Math.PI, Math.PI * 2) - Math.PI;
+    const to: Shot = { r: distance, phi: MathUtils.degToRad(90 - elevation), theta: now.theta + turn, at: target.clone() };
+    level = to.phi;
+    copy(goal, to);
+    tell();
     if (o.still || document.hidden) {
-      controls.target.copy(target);
-      camera.position.setFromSpherical(to).add(target);
+      copy(now, to);
       room = roomGoal;
       flight = null;
-      wake();
-      return;
+      place();
+    } else flight = { from: { ...now, at: now.at.clone() }, to, start: performance.now(), ms };
+    wake();
+  }
+
+  /** The reader takes over at once, also in the middle of a flight. */
+  function grab() {
+    if (flight) { flight = null; copy(goal, now); tell(); }
+    if (!touched) { touched = true; o.onTouched?.(); }
+  }
+
+  const half = () => Math.tan(MathUtils.degToRad(camera.fov / 2));
+  /** How far along the body the middle of the picture may go at this distance. */
+  function reach(r: number): [number, number] {
+    const seen = r * half() * .72;
+    return [Math.min(HOME.target.y, seen), Math.max(HOME.target.y, 1.78 - seen)];
+  }
+  function hold() {
+    const [low, high] = reach(goal.r);
+    goal.at.set(MathUtils.clamp(goal.at.x, -.5, .5), MathUtils.clamp(goal.at.y, low, high), MathUtils.clamp(goal.at.z, -.25, .25));
+    goal.phi = MathUtils.clamp(goal.phi, TILT[0], TILT[1]);
+  }
+
+  function turn(px: number) {
+    goal.theta -= px * .0079 * MathUtils.clamp(goal.r / HOME.distance, .5, 1);
+  }
+  /** Up and down: first back to level, then along the body, and a tilt once the end is reached. */
+  function lift(px: number) {
+    const tilted = goal.phi - level;
+    if (tilted * px > 0) {
+      const back = Math.sign(px) * Math.min(Math.abs(tilted), Math.abs(px) * .005);
+      goal.phi -= back;
+      px -= back / .005;
     }
-    flight = { from, to, a: controls.target.clone(), b: target.clone(), start: performance.now(), ms };
-    controls.enabled = false;
+    const step = px * 2 * goal.r * half() / height;
+    const [low, high] = reach(goal.r);
+    const y = MathUtils.clamp(goal.at.y + step, Math.min(low, goal.at.y), Math.max(high, goal.at.y));
+    const rest = step ? 1 - (y - goal.at.y) / step : 0;
+    goal.at.y = y;
+    goal.phi = MathUtils.clamp(goal.phi - px * rest * .005, TILT[0], TILT[1]);
+  }
+  /** The point under the cursor stays under it. On the way out the body comes back to the middle. */
+  function zoomBy(factor: number, point?: Vector3 | null) {
+    const most = home();
+    const r = MathUtils.clamp(goal.r * factor, NEAREST, most);
+    if (r < goal.r && point) goal.at.lerp(point, 1 - r / goal.r);
+    if (r > goal.r) goal.at.lerp(HOME.target, most - goal.r < .01 ? 1 : (r - goal.r) / (most - goal.r));
+    goal.r = r;
+    hold();
+    tell();
     wake();
   }
 
@@ -383,7 +444,7 @@ export async function createViewer(o: Options): Promise<Viewer> {
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2));
     const tall = size.y / 2 / half;
     const wide = Math.max(size.x, size.z) / 2 / half / shareOf();
-    return MathUtils.clamp(Math.max(tall, wide) * 1.75 + size.z / 2, 1.05, HOME.distance);
+    return MathUtils.clamp(Math.max(tall, wide) * 1.9 + size.z / 2, 1.3, HOME.distance);
   }
 
   function frameSelection() {
@@ -393,8 +454,15 @@ export async function createViewer(o: Options): Promise<Viewer> {
     const sum = views.reduce((v, [a]) => v.add(new Vector2(Math.cos(MathUtils.degToRad(a)), Math.sin(MathUtils.degToRad(a)))), new Vector2());
     const azimuth = sum.length() > 0.35 * ids.length ? MathUtils.radToDeg(Math.atan2(sum.y, sum.x)) : views[0][0];
     const elevation = views.reduce((n, v) => n + v[1], 0) / views.length;
-    const box = boxOf(ids, Math.abs(azimuth) > 32 && Math.abs(azimuth) < 148);
-    fly(box.getCenter(new Vector3()), fit(box) * (state.tones ? 1.3 : 1), azimuth, elevation);
+    // The half that was clicked, or the one the camera is nearer to.
+    const facing = Math.sin(now.theta);
+    const half = clicked || (Math.abs(facing) > .2 ? Math.sign(facing) : 1);
+    clicked = 0;
+    const box = boxOf(ids, Math.abs(azimuth) > 32 && Math.abs(azimuth) < 148 ? half : 0);
+    // No need to turn when the muscle can be seen well from here.
+    const from = MathUtils.radToDeg(now.theta);
+    const off = Math.abs(MathUtils.euclideanModulo(azimuth * half - from + 180, 360) - 180);
+    fly(box.getCenter(new Vector3()), fit(box) * (state.tones ? 1.3 : 1), off < 25 && !first ? from : azimuth * half, elevation);
   }
 
   function home() {
@@ -403,39 +471,38 @@ export async function createViewer(o: Options): Promise<Viewer> {
   }
   function reset() { fly(HOME.target, home(), o.spin ? 0 : -16, 2); }
 
-  function draw(now: number) {
+  function draw(time: number) {
     frame = 0;
     if (!seen || !alive) return;
-    const step = Math.min(50, now - before || 16);
-    before = now;
+    const step = Math.min(50, time - before || 16);
+    before = time;
     const ease = (ms: number) => (o.still ? 1 : 1 - Math.exp(-step / ms));
     let busy = false;
 
-    if (intro === 0) intro = now;
-    const t = intro > 0 ? (now - intro) / 3000 : 2;
+    if (intro === 0) intro = time;
+    const t = intro > 0 ? (time - intro) / 3000 : 2;
     if (t < 1.02) busy = true; else if (intro > 0) intro = -1;
 
     if (flight) {
       const at = Math.min(1, (performance.now() - flight.start) / flight.ms);
       const e = 1 - Math.pow(1 - at, 4);
-      const s = new Spherical(
-        MathUtils.lerp(flight.from.radius, flight.to.radius, e),
-        MathUtils.lerp(flight.from.phi, flight.to.phi, e),
-        MathUtils.lerp(flight.from.theta, flight.to.theta, e),
-      );
-      controls.target.lerpVectors(flight.a, flight.b, e);
-      camera.position.setFromSpherical(s).add(controls.target);
-      camera.lookAt(controls.target);
-      if (at < 1) busy = true;
-      else { flight = null; controls.enabled = true; }
+      now.r = MathUtils.lerp(flight.from.r, flight.to.r, e);
+      now.phi = MathUtils.lerp(flight.from.phi, flight.to.phi, e);
+      now.theta = MathUtils.lerp(flight.from.theta, flight.to.theta, e);
+      now.at.lerpVectors(flight.from.at, flight.to.at, e);
+      if (at < 1) busy = true; else flight = null;
+    } else {
+      if (o.spin && !o.still && !fingers.size && rest < time) { goal.theta += step * .00032; busy = true; }
+      const k = ease(fingers.size ? 45 : 110);
+      const off = Math.abs(goal.r - now.r) + Math.abs(goal.phi - now.phi) + Math.abs(goal.theta - now.theta) + goal.at.distanceTo(now.at);
+      if (off < .0008) copy(now, goal);
+      else {
+        now.r = MathUtils.lerp(now.r, goal.r, k); now.phi = MathUtils.lerp(now.phi, goal.phi, k); now.theta = MathUtils.lerp(now.theta, goal.theta, k);
+        now.at.lerp(goal.at, k);
+        busy = true;
+      }
     }
-    if (o.spin && !o.still && !dragging && rest < now) {
-      const s = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-      s.theta += step * .00032;
-      if (!flight) camera.position.setFromSpherical(s).add(controls.target);
-      busy = true;
-    }
-    if (!flight && controls.update()) busy = true;
+    place();
 
     const near = (a: number, b: number) => Math.abs(a - b) < .002;
     room = near(room, roomGoal) ? roomGoal : MathUtils.lerp(room, roomGoal, ease(190));
@@ -449,11 +516,11 @@ export async function createViewer(o: Options): Promise<Viewer> {
     const deep = MathUtils.smoothstep(peel, .12, .5), bare = MathUtils.smoothstep(peel, .55, .95);
 
     for (const [name, part] of parts) {
-      const goal = goals.get(name)!;
+      const want = goals.get(name)!;
       const order = ORDER(name);
-      const gone = goal.kept ? 0 : MathUtils.clamp((peel - (peelAt.get(name) ?? 2)) / .1, 0, 1);
+      const gone = want.kept ? 0 : MathUtils.clamp((peel - (peelAt.get(name) ?? 2)) / .1, 0, 1);
       let show = 1 - gone, slide = gone * .3;
-      goal.light.set((1 - deep) * (glassy ? .25 : 1), (glassy ? .75 * (1 - deep) : 0) + deep * (1 - bare), bare);
+      want.light.set((1 - deep) * (glassy ? .25 : 1), (glassy ? .75 * (1 - deep) : 0) + deep * (1 - bare), bare);
       if (t < 1.02) {
         // Bones first, then the deep muscles, then the ones on top, from the feet up.
         const start = [0, .2, .44][order] + (order ? (1 - Math.min(1, mids.get(name)! / 1.8)) * -.08 + .08 : 0);
@@ -465,19 +532,19 @@ export async function createViewer(o: Options): Promise<Viewer> {
       part.show = show;
       part.uniforms.uBurst.value.copy(part.source.out).multiplyScalar(slide);
       const k = ease(120);
-      let off = Math.abs(part.colour.r - goal.colour.r) + Math.abs(part.colour.g - goal.colour.g) + Math.abs(part.colour.b - goal.colour.b)
-        + Math.abs(part.heat.r - goal.heat.r) + Math.abs(part.heat.g - goal.heat.g) + Math.abs(part.heat.b - goal.heat.b)
-        + Math.abs(part.opacity - goal.opacity) + part.light.distanceTo(goal.light) * .5;
+      let off = Math.abs(part.colour.r - want.colour.r) + Math.abs(part.colour.g - want.colour.g) + Math.abs(part.colour.b - want.colour.b)
+        + Math.abs(part.heat.r - want.heat.r) + Math.abs(part.heat.g - want.heat.g) + Math.abs(part.heat.b - want.heat.b)
+        + Math.abs(part.opacity - want.opacity) + part.light.distanceTo(want.light) * .5;
       if (off > .006) {
-        part.colour.lerp(goal.colour, k); part.heat.lerp(goal.heat, k); part.light.lerp(goal.light, k);
-        part.opacity = MathUtils.lerp(part.opacity, goal.opacity, k);
+        part.colour.lerp(want.colour, k); part.heat.lerp(want.heat, k); part.light.lerp(want.light, k);
+        part.opacity = MathUtils.lerp(part.opacity, want.opacity, k);
         busy = true;
-      } else { part.colour.copy(goal.colour); part.heat.copy(goal.heat); part.light.copy(goal.light); part.opacity = goal.opacity; }
+      } else { part.colour.copy(want.colour); part.heat.copy(want.heat); part.light.copy(want.light); part.opacity = want.opacity; }
       apply(part);
     }
 
     const side = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-    const eye = camera.position.clone().sub(controls.target).normalize();
+    const eye = camera.position.clone().sub(now.at).normalize();
     const flat = new Vector3(eye.x, 0, eye.z).normalize();
     key.target.position.set(0, .92, 0);
     key.position.copy(key.target.position).addScaledVector(flat, 2).addScaledVector(side, -1.7).add(new Vector3(0, 2.1, 0));
@@ -492,7 +559,7 @@ export async function createViewer(o: Options): Promise<Viewer> {
     u.size.value.copy(size); u.middle.value.set(room / 2, .56);
 
     if (composer) composer.render(); else renderer.render(scene, camera);
-    o.onFacing?.(MathUtils.radToDeg(Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z)));
+    o.onFacing?.(MathUtils.radToDeg(Math.atan2(Math.sin(now.theta), Math.cos(now.theta))));
     if (o.onAnchor) {
       const id = state.selected.length === 1 ? state.selected[0] : undefined;
       if (id) {
@@ -508,7 +575,8 @@ export async function createViewer(o: Options): Promise<Viewer> {
   const peelAt = new Map<string, number>();
   PEEL.forEach((list, half) => list.forEach((name, i) => peelAt.set(name, half * .5 + (i / (list.length - 1)) * .39 + .005)));
   const mids = new Map<string, number>();
-  for (const { name } of sources) { const b = boxOf([name], false); mids.set(name, (b.min.y + b.max.y) / 2); }
+  const boxes = new Map<string, Box3>();
+  for (const { name } of sources) { const b = boxOf([name], 0); mids.set(name, (b.min.y + b.max.y) / 2); boxes.set(name, b.expandByScalar(.004)); }
 
   /** The point of a muscle that sticks out most towards the reader. */
   const samples = new Map<string, Float32Array>();
@@ -534,29 +602,88 @@ export async function createViewer(o: Options): Promise<Viewer> {
   }
 
   const ray = new Raycaster();
+  ray.firstHitOnly = true;
   const mouse = new Vector2();
-  function pick(x: number, y: number): MuscleId | null {
+  function cast(x: number, y: number) {
     const r = o.canvas.getBoundingClientRect();
     mouse.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(mouse, camera);
-    let best: { name: string; distance: number } | undefined;
+    let best: { name: string; distance: number; point: Vector3 } | undefined;
     for (const [name, part] of parts) {
       if (part.show < .5 || goals.get(name)!.opacity < .5) continue;
+      if (!ray.ray.intersectsBox(boxes.get(name)!)) continue;
+      part.mesh.geometry.boundsTree ??= new MeshBVH(part.mesh.geometry);
       const hit = ray.intersectObject(part.mesh, false)[0];
-      if (hit && (!best || hit.distance < best.distance)) best = { name, distance: hit.distance };
+      if (hit && (!best || hit.distance < best.distance)) best = { name, distance: hit.distance, point: hit.point };
     }
-    return best && !CONTEXT.has(best.name) ? (best.name as MuscleId) : null;
+    return best;
+  }
+  /** The muscle under the cursor. A finger covers more, so around it the nearest muscle counts too. */
+  function pick(x: number, y: number, around = 0): { id: MuscleId | null; body: boolean; half: number } {
+    const hit = cast(x, y);
+    if (hit && !CONTEXT.has(hit.name)) return { id: hit.name as MuscleId, body: true, half: Math.sign(hit.point.x) };
+    for (const r of around ? [around / 2, around] : []) {
+      const votes = new Map<string, number>();
+      let half = 0;
+      for (let i = 0; i < 8; i++) {
+        const near = cast(x + Math.cos(i * Math.PI / 4) * r, y + Math.sin(i * Math.PI / 4) * r);
+        if (near && !CONTEXT.has(near.name)) { votes.set(near.name, (votes.get(near.name) ?? 0) + 1); half += near.point.x; }
+      }
+      const [most] = [...votes].sort((a, b) => b[1] - a[1]);
+      if (most) return { id: most[0] as MuscleId, body: true, half: Math.sign(half) };
+    }
+    return { id: null, body: !!hit, half: 0 };
   }
 
-  let down: { x: number; y: number } | null = null;
-  let dragging = false;
+  const fingers = new Map<number, { x: number; y: number }>();
+  let down: { x: number; y: number; at: number } | null = null;
+  let speed = 0, moved = 0;
+  let pinch: { gap: number; x: number; y: number; point: Vector3 | null } | null = null;
   let queued = 0;
-  const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; dragging = true; };
+  const middle = () => {
+    const [a, b] = [...fingers.values()];
+    return { gap: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+  const onDown = (e: PointerEvent) => {
+    if (e.button > 0) return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    down = fingers.size === 1 ? { x: e.clientX, y: e.clientY, at: performance.now() } : null;
+    speed = 0;
+    if (e.pointerType === 'mouse') o.canvas.setPointerCapture(e.pointerId);
+    if (fingers.size === 2 && !o.spin) { const m = middle(); pinch = { ...m, point: cast(m.x, m.y)?.point ?? null }; }
+  };
   const onMove = (e: PointerEvent) => {
+    const last = fingers.get(e.pointerId);
+    if (last) {
+      const dx = e.clientX - last.x, dy = e.clientY - last.y;
+      // Below this it may still be a click or a tap.
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < (e.pointerType === 'mouse' ? 4 : 10)) return;
+      if (down) o.onHover?.(null, 0, 0);
+      down = null;
+      last.x = e.clientX; last.y = e.clientY;
+      engaged = true;
+      grab();
+      if (pinch && fingers.size === 2) {
+        const m = middle();
+        zoomBy(pinch.gap / Math.max(20, m.gap), pinch.point);
+        lift(m.y - pinch.y);
+        goal.at.addScaledVector(new Vector3().setFromMatrixColumn(camera.matrixWorld, 0), -(m.x - pinch.x) * 2 * goal.r * half() / height);
+        hold();
+        Object.assign(pinch, m);
+      } else if (fingers.size === 1) {
+        turn(dx);
+        if (e.pointerType === 'mouse' && !o.spin) lift(dy);
+        const t = performance.now();
+        speed = MathUtils.lerp(speed, dx / Math.max(8, t - moved), .5);
+        moved = t;
+      }
+      wake();
+      return;
+    }
     if (e.pointerType !== 'mouse' || e.buttons || queued) return;
     queued = requestAnimationFrame(() => {
       queued = 0;
-      const id = pick(e.clientX, e.clientY);
+      const { id } = pick(e.clientX, e.clientY);
       const r = o.canvas.getBoundingClientRect();
       o.onHover?.(id, e.clientX - r.left, e.clientY - r.top);
       o.canvas.style.cursor = id ? 'pointer' : 'grab';
@@ -564,22 +691,76 @@ export async function createViewer(o: Options): Promise<Viewer> {
     });
   };
   const onUp = (e: PointerEvent) => {
-    if (e.type === 'pointerup' && down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
-      const id = pick(e.clientX, e.clientY);
-      if (id) o.onSelect?.(id);
-    }
+    if (!fingers.delete(e.pointerId)) return;
+    if (e.type === 'pointerup' && down) {
+      const { id, body, half } = pick(e.clientX, e.clientY, e.pointerType === 'mouse' ? 0 : 18);
+      // After a click people read on, so the wheel goes back to the page.
+      engaged = false;
+      if (id) {
+        clicked = half;
+        if (state.selected.length === 1 && state.selected[0] === id) frameSelection(); else o.onSelect?.(id);
+      } else if (!body) o.onSelect?.(null);
+    } else if (!fingers.size && !pinch && !o.still && performance.now() - moved < 60) turn(MathUtils.clamp(speed, -2, 2) * 130);
+    if (fingers.size < 2) pinch = null;
     down = null;
-    dragging = false;
     rest = performance.now() + 2500;
     wake();
   };
-  const onLeave = () => { hovered = null; o.onHover?.(null, 0, 0); repaint(); };
+  const onLeave = () => { engaged = false; if (!hovered) return; hovered = null; o.onHover?.(null, 0, 0); repaint(); };
+  // Two fingers belong to the body, one finger up or down to the page.
+  const onTouch = (e: TouchEvent) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); };
+
+  // The wheel zooms once the reader works with the body, or where the page has nowhere to scroll anyway. Zoomed all the way out it scrolls the page.
+  let engaged = false, lastWheel = 0, scrolls = false;
+  let under: Vector3 | null = null;
+  const onWheel = (e: WheelEvent) => {
+    if (o.spin) return;
+    const time = performance.now();
+    const fresh = time - lastWheel > 220;
+    lastWheel = time;
+    const pixels = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 300 : 1);
+    if (fresh) {
+      under = cast(e.clientX, e.clientY)?.point ?? null;
+      const whole = goal.r > home() * .99;
+      scrolls = !(e.ctrlKey || e.metaKey) && (pixels > 0 ? whole || !engaged : !engaged && (scrollY > 4 || !under));
+    }
+    if (scrolls) return;
+    e.preventDefault();
+    engaged = true;
+    grab();
+    zoomBy(Math.exp(MathUtils.clamp(pixels, -120, 120) * (e.ctrlKey ? .008 : .0022)), under);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const act: Record<string, () => void> = {
+      ArrowLeft: () => turn(-50), ArrowRight: () => turn(50), ArrowUp: () => lift(60), ArrowDown: () => lift(-60),
+      '+': () => zoomBy(.8), '=': () => zoomBy(.8), '-': () => zoomBy(1.25), '0': reset, Home: reset, Escape: () => o.onSelect?.(null),
+    };
+    if (!act[e.key]) return;
+    e.preventDefault();
+    grab();
+    act[e.key]();
+    wake();
+  };
   o.canvas.addEventListener('pointerdown', onDown);
   o.canvas.addEventListener('pointermove', onMove);
   addEventListener('pointerup', onUp);
   addEventListener('pointercancel', onUp);
   o.canvas.addEventListener('pointerleave', onLeave);
-  controls.addEventListener('change', wake);
+  o.canvas.addEventListener('touchstart', onTouch, { passive: false });
+  o.canvas.addEventListener('touchmove', onTouch, { passive: false });
+  o.canvas.addEventListener('wheel', onWheel, { passive: false });
+  o.canvas.addEventListener('keydown', onKey);
+
+  // Search trees for the picking, one part at a time so that nothing stutters.
+  const later = [...parts.values()];
+  const grow = () => {
+    const part = later.pop();
+    if (!part || !alive) return;
+    part.mesh.geometry.boundsTree ??= new MeshBVH(part.mesh.geometry);
+    setTimeout(grow, 30);
+  };
+  if (!o.spin) setTimeout(grow, o.still ? 0 : 3000);
 
   let first = true;
   const resize = new ResizeObserver(() => {
@@ -600,11 +781,10 @@ export async function createViewer(o: Options): Promise<Viewer> {
       o.still = still;
       if (intro === 0) {
         // Swing round to the front while the body puts itself together.
-        const s = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-        const [radius, theta, phi] = [s.radius, s.theta, s.phi];
-        s.set(radius * .82, phi, theta - 1.5);
-        camera.position.setFromSpherical(s).add(controls.target);
-        fly(controls.target.clone(), radius, MathUtils.radToDeg(theta), 90 - MathUtils.radToDeg(phi), 3600);
+        const end: Shot = { ...now, at: now.at.clone() };
+        now.r *= .82; now.theta -= 1.5;
+        place();
+        fly(end.at, end.r, MathUtils.radToDeg(end.theta), 90 - MathUtils.radToDeg(end.phi), 2600);
       }
     } else if (!state.selected.length && !state.tones && !flight) reset();
     draw(performance.now());
@@ -628,13 +808,14 @@ export async function createViewer(o: Options): Promise<Viewer> {
     },
     hover(id) { hovered = id; repaint(); },
     look(azimuth) {
-      const s = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-      fly(controls.target.clone(), s.radius, azimuth, 2);
+      const from = Math.sin(goal.theta);
+      // From the side: the nearer one, and the other one on the second press.
+      const half = azimuth !== 90 ? 1 : Math.abs(from) > .87 ? -Math.sign(from) : Math.sign(from) || 1;
+      const at = goal.at.clone();
+      if (!state.selected.length) at.x = at.z = 0;
+      fly(at, goal.r, azimuth * half, 2, 600);
     },
-    zoom(factor) {
-      const s = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-      fly(controls.target.clone(), MathUtils.clamp(s.radius * factor, 0.5, 6), MathUtils.radToDeg(s.theta), 90 - MathUtils.radToDeg(s.phi), 500);
-    },
+    zoom(factor) { grab(); zoomBy(factor); },
     reset,
     theme(next) { dark = next; dress(); repaint(); },
     dispose() {
@@ -643,8 +824,10 @@ export async function createViewer(o: Options): Promise<Viewer> {
       cancelAnimationFrame(queued);
       resize.disconnect();
       watch.disconnect();
-      controls.dispose();
-      o.canvas.removeEventListener('wheel', wheel, { capture: true });
+      o.canvas.removeEventListener('touchstart', onTouch);
+      o.canvas.removeEventListener('touchmove', onTouch);
+      o.canvas.removeEventListener('wheel', onWheel);
+      o.canvas.removeEventListener('keydown', onKey);
       o.canvas.removeEventListener('pointerdown', onDown);
       o.canvas.removeEventListener('pointermove', onMove);
       removeEventListener('pointerup', onUp);

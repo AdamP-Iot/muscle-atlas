@@ -17,6 +17,7 @@ export const VIDEOS: Record<string, Video> = {
   'cable-crunch': { id: '0KEP6A1deBE', title: 'Exercise Tutorial: Kneeling Cable Crunch', channel: 'Travis Tarrant' },
   'hanging-leg-raise': { id: 'JXztA3fLp50', title: 'Hanging Leg Raise (Proper Form)', channel: 'Mike Dewar | J2FIT Strength & Conditioning' },
   'hex-bar-deadlift': { id: '2azg0re9UzE', title: 'Hex Bar Deadlift Form & Body Mechanics', channel: 'nutritioneering' },
+  'leg-press': { id: 'RaI6ofF2geQ', title: 'Master the Leg Press in 3 Minutes', channel: 'MuscleWiki' },
   'rdl': { id: 'qWb5Zr98B-M', title: 'How To Do: Romanian Deadlift (Blow Up Your Hamstrings)', channel: 'MuscleWiki' },
   'leg-extension': { id: 'ECt7bZ9zc4c', title: 'Seated Leg Extension: How To', channel: 'Hammer Fitness' },
   'leg-curl': { id: 'G5iP_YcDQdE', title: 'How to do a Seated Leg Curl | Proper Form & Technique | NASM', channel: 'National Academy of Sports Medicine (NASM)' },

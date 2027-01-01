@@ -5,7 +5,8 @@ export type MuscleText = Pick<Muscle, 'name' | 'location' | 'origin' | 'insertio
 
 export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
   'pec-clavicular': {
-    name: 'Horní část prsního svalu',
+    name: 'Horní prsa',
+    sub: 'Horní část prsního svalu',
     location: 'Horní třetina prsou, od klíční kosti šikmo dolů a ven k přední straně paže.',
     origin: 'Vnitřní polovina klíční kosti',
     insertion: 'Hřeben velkého hrbolku kosti pažní',
@@ -23,7 +24,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     fact: 'Klíční část má vlastní nervovou větev a její vlákna vedou jiným směrem než zbytek prsou, takže se ji vyplatí trénovat na šikmé lavici i na rovné.',
   },
   'pec-sternal': {
-    name: 'Střední a dolní část prsního svalu',
+    name: 'Střed a\u00a0spodek prsou',
+    sub: 'Střední a dolní část prsního svalu',
     location: 'Velký vějíř od hrudní kosti a horních žeber k přední straně paže.',
     origin: 'Hrudní kost, chrupavky 1.–6. žebra, šlacha zevního šikmého svalu břišního',
     insertion: 'Hřeben velkého hrbolku kosti pažní',
@@ -52,7 +54,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
   },
 
   'delt-front': {
-    name: 'Přední část deltového svalu',
+    name: 'Přední ramena',
+    sub: 'Přední část deltového svalu',
     location: 'Přední strana ramene, hned vedle horní části prsou.',
     origin: 'Zevní třetina klíční kosti',
     insertion: 'Deltová drsnatina kosti pažní',
@@ -65,7 +68,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     fact: 'Studie svalové aktivity z roku 2020 (Campos a kol.) naměřila u předních deltů 33 % maxima při tlaku nad hlavu a 21 % při bench pressu i upažování.',
   },
   'delt-side': {
-    name: 'Střední část deltového svalu',
+    name: 'Boční ramena',
+    sub: 'Střední část deltového svalu',
     location: 'Vnější strana ramene. Dělá ramena široká.',
     origin: 'Nadpažek lopatky',
     insertion: 'Deltová drsnatina kosti pažní',
@@ -83,7 +87,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     fact: 'V osmitýdenní studii s trénovanými lidmi narostly střední delty po upažování na kladce i s jednoručkami stejně (Larsen a kol., 2025).',
   },
   'delt-rear': {
-    name: 'Zadní část deltového svalu',
+    name: 'Zadní ramena',
+    sub: 'Zadní část deltového svalu',
     location: 'Zadní strana ramene, nad lopatkou.',
     origin: 'Hřeben lopatky',
     insertion: 'Deltová drsnatina kosti pažní',
@@ -96,8 +101,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
   },
 
   'traps-upper': {
-    name: 'Horní část trapézového svalu',
-    sub: 'Trapézy',
+    name: 'Horní trapézy',
+    sub: 'Horní část trapézového svalu',
     location: 'Od spodiny lebky a krku dolů k zevní části klíční kosti, tedy svah mezi krkem a ramenem.',
     origin: 'Kost týlní, šíjový vaz',
     insertion: 'Zevní třetina klíční kosti',
@@ -108,8 +113,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Kroužení rameny', 'Miniaturní rozsah s moc těžkou váhou', 'Předsunutá hlava'],
   },
   'traps-mid': {
-    name: 'Střední a dolní část trapézového svalu',
-    sub: 'Trapézy',
+    name: 'Střední a\u00a0dolní trapézy',
+    sub: 'Střední a dolní část trapézového svalu',
     location: 'Kosočtverec mezi lopatkami, který sahá doprostřed zad.',
     origin: 'Trnové výběžky obratlů C7–Th12',
     insertion: 'Nadpažek a hřeben lopatky',
@@ -120,7 +125,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Krčení ramen nahoru místo stažení lopatek dozadu', 'Pomáhání si švihem z boků'],
   },
   rhomboids: {
-    name: 'Rombické svaly',
+    name: 'Mezilopatkové svaly',
+    sub: 'Rombické svaly',
     location: 'Pod středním trapézem, mezi páteří a vnitřním okrajem lopatky.',
     origin: 'Trnové výběžky obratlů C7–Th5',
     insertion: 'Vnitřní okraj lopatky',
@@ -148,7 +154,7 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Velký záklon, ze kterého se stane přítah', 'Tahání bicepsem (ohnutá zápěstí)', 'Poloviční opakování bez protažení'],
   },
   'teres-major': {
-    name: 'Sval oblý velký',
+    name: 'Velký oblý sval',
     location: 'Silný kulatý sval u dolního zevního rohu lopatky, těsně nad širokým svalem zádovým.',
     origin: 'Dolní úhel lopatky',
     insertion: 'Hřeben malého hrbolku kosti pažní',
@@ -159,8 +165,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Krátký rozsah pohybu'],
   },
   infraspinatus: {
-    name: 'Sval podhřebenový',
-    sub: 'Rotátorová manžeta',
+    name: 'Rotátory ramene',
+    sub: 'Sval podhřebenový',
     location: 'Na zadní ploše lopatky pod jejím hřebenem. Patří k rotátorové manžetě.',
     origin: 'Podhřebenová jáma lopatky',
     insertion: 'Velký hrbolek kosti pažní',
@@ -171,8 +177,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Těžká váha a žádná rotace na konci'],
   },
   erectors: {
-    name: 'Vzpřimovač páteře',
-    sub: 'Bedra',
+    name: 'Spodní záda',
+    sub: 'Vzpřimovač páteře',
     location: 'Dva silné pruhy podél páteře, nejlíp viditelné v bedrech.',
     origin: 'Kost křížová, hřeben kosti kyčelní, trnové výběžky bederních obratlů',
     insertion: 'Žebra, obratle a lebka (mnoho úponů)',
@@ -184,7 +190,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
   },
 
   biceps: {
-    name: 'Dvojhlavý sval pažní (biceps)',
+    name: 'Biceps',
+    sub: 'Dvojhlavý sval pažní',
     location: 'Přední strana paže. Dlouhá hlava je na vnější straně, krátká na vnitřní.',
     origin: 'Dlouhá hlava: nadkloubní hrbolek lopatky; krátká hlava: zobcovitý výběžek lopatky',
     insertion: 'Drsnatina kosti vřetenní (předloktí)',
@@ -197,7 +204,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     fact: 'V desetitýdenní studii narostl biceps po bayesiánských zdvizích a po zdvizích na Scottově lavici zhruba stejně (Attarieh a kol., 2025). Vyber si ten, který zvládneš líp zatížit a kontrolovat.',
   },
   brachialis: {
-    name: 'Sval pažní',
+    name: 'Brachialis',
+    sub: 'Sval pažní',
     location: 'Pod bicepsem na dolní polovině paže. Zvenku je vidět mezi bicepsem a tricepsem.',
     origin: 'Dolní polovina přední plochy kosti pažní',
     insertion: 'Korunový výběžek a drsnatina kosti loketní',
@@ -234,7 +242,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
   },
 
   brachioradialis: {
-    name: 'Sval vřetenní pažní',
+    name: 'Vřetenní sval',
+    sub: 'Sval vřetenní pažní',
     location: 'Silný sval na palcové straně předloktí, začíná těsně nad loktem.',
     origin: 'Zevní hrana kosti pažní nad loktem',
     insertion: 'Bodcovitý výběžek kosti vřetenní (zápěstí, palcová strana)',
@@ -268,7 +277,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
   },
 
   'rectus-abdominis': {
-    name: 'Přímý sval břišní',
+    name: 'Břicho',
+    sub: 'Přímý sval břišní',
     location: 'Dva svislé pruhy na přední straně břicha, které šlachy dělí na „buchty“.',
     origin: 'Hřeben a spona stydké kosti',
     insertion: 'Mečovitý výběžek hrudní kosti a chrupavky 5.–7. žebra',
@@ -281,7 +291,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     fact: 'Nespoléhej na to, že cviky na břicho spálí tuk na břiše. Posílí sval, ale na hubnutí potřebuješ kalorický deficit.',
   },
   obliques: {
-    name: 'Šikmé svaly břišní',
+    name: 'Šikmé břišní svaly',
+    sub: 'Šikmé svaly břišní',
     location: 'Boky pasu, šikmo od dolních žeber k pánvi.',
     origin: 'Zevní: vnější plocha 5.–12. žebra; vnitřní: hřeben kosti kyčelní a hrudobederní fascie',
     insertion: 'Bílá čára, stydká kost, hřeben kosti kyčelní, dolní žebra',
@@ -293,8 +304,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
   },
 
   'quads-rf': {
-    name: 'Přímý sval stehenní',
-    sub: 'Čtyřhlavý sval stehenní',
+    name: 'Kvadriceps, přední hlava',
+    sub: 'Přímý sval stehenní',
     location: 'Střed přední strany stehna, od kyčle k čéšce. Jako jediná hlava kvadricepsu vede přes kyčel.',
     origin: 'Přední dolní trn kosti kyčelní (pánev)',
     insertion: 'Drsnatina kosti holenní přes čéškovou šlachu',
@@ -307,8 +318,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     fact: 'Po deseti týdnech dřepů kvadriceps jako celek narostl, přímý sval stehenní ne (Kubo a kol., 2019). V jiné studii rostl víc po předkopávání v záklonu než ve vzpřímeném sedu (Larsen a kol., J Sports Sci, 2025).',
   },
   'quads-vasti': {
-    name: 'Zevní a vnitřní hlava čtyřhlavého svalu',
-    sub: 'Čtyřhlavý sval stehenní',
+    name: 'Kvadriceps, strany a\u00a0slza',
+    sub: 'Zevní a vnitřní hlava čtyřhlavého svalu',
     location: 'Vnější oblouk stehna (zevní hlava) a „kapka“ nad vnitřní stranou kolene (vnitřní hlava).',
     origin: 'Tělo stehenní kosti',
     insertion: 'Drsnatina kosti holenní přes čéškovou šlachu',
@@ -320,8 +331,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Zkracování hloubky jen kvůli vyšší váze', 'Kolena padají dovnitř'],
   },
   hamstrings: {
-    name: 'Zadní stehenní svaly',
-    sub: 'Hamstringy',
+    name: 'Hamstringy',
+    sub: 'Zadní stehenní svaly',
     location: 'Zadní strana stehna, od sedací kosti až pod koleno.',
     origin: 'Sedací hrbol; krátká hlava dvojhlavého svalu stehenního ze stehenní kosti',
     insertion: 'Hlavice lýtkové kosti a vnitřní strana kosti holenní',
@@ -334,8 +345,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     fact: 'V přímém srovnání narostly hamstringy po zakopávání vsedě o 14 %, po zakopávání vleže o 9 % (Maeo a kol., 2021).',
   },
   'glute-max': {
-    name: 'Velký sval hýžďový',
-    sub: 'Hýždě',
+    name: 'Hýždě',
+    sub: 'Velký sval hýžďový',
     location: 'Velký sval zadku a zároveň největší sval v těle.',
     origin: 'Kost kyčelní, kost křížová, kostrč',
     insertion: 'Hýžďová drsnatina stehenní kosti a iliotibiální pruh',
@@ -346,8 +357,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Dotahování pohybu bedry', 'Mělký rozsah pohybu'],
   },
   abductors: {
-    name: 'Odtahovače kyčle',
-    sub: 'Hýždě',
+    name: 'Boky (odtahovače)',
+    sub: 'Odtahovače kyčle',
     location: 'Horní vnější část kyčle (střední hýžďový sval) a přední vnější část kyčle (napínač povázky stehenní).',
     origin: 'Zevní plocha kosti kyčelní; přední horní trn kosti kyčelní (napínač povázky)',
     insertion: 'Velký chocholík stehenní kosti; iliotibiální pruh (napínač povázky)',
@@ -358,8 +369,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Kývání trupem'],
   },
   adductors: {
-    name: 'Přitahovače stehna',
-    sub: 'Přitahovače',
+    name: 'Vnitřní stehna',
+    sub: 'Přitahovače stehna',
     location: 'Vnitřní strana stehna, od stydké kosti ke stehenní kosti.',
     origin: 'Stydká a sedací kost',
     insertion: 'Drsná čára stehenní kosti; přitahovačový hrbolek; štíhlý sval: vnitřní strana kosti holenní těsně pod kolenem',
@@ -370,8 +381,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Moc široký začátek a natažené třísla'],
   },
   gastrocnemius: {
-    name: 'Dvojhlavý sval lýtkový',
-    sub: 'Lýtka',
+    name: 'Lýtka, horní',
+    sub: 'Dvojhlavý sval lýtkový',
     location: 'Horní část lýtka se dvěma hlavami, které jsou dobře vidět. Vede přes koleno i kotník.',
     origin: 'Kondyly stehenní kosti (nad kolenem)',
     insertion: 'Patní kost přes Achillovu šlachu',
@@ -383,8 +394,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     fact: 'Ve studii na mladých ženách narostl dvojhlavý sval lýtkový víc po spodní polovině výponu než po horní. Oproti plnému rozsahu už rozdíl jasný nebyl (Kassiano a kol., 2023).',
   },
   soleus: {
-    name: 'Sval šikmý lýtkový',
-    sub: 'Lýtka',
+    name: 'Lýtka, spodní',
+    sub: 'Sval šikmý lýtkový',
     location: 'Plochý sval pod dvojhlavým svalem lýtkovým, vykukuje po stranách dolní části lýtka.',
     origin: 'Lýtková a holenní kost (pod kolenem)',
     insertion: 'Patní kost přes Achillovu šlachu',
@@ -396,8 +407,8 @@ export const CS_MUSCLES: Record<MuscleId, MuscleText> = {
     mistakes: ['Malá odrážená opakování'],
   },
   tibialis: {
-    name: 'Přední sval holenní',
-    sub: 'Holeň',
+    name: 'Holeň',
+    sub: 'Přední sval holenní',
     location: 'Přední strana holeně, hned vedle holenní kosti.',
     origin: 'Zevní plocha holenní kosti',
     insertion: 'Vnitřní klínová kost a první nártní kost',

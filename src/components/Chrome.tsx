@@ -3,6 +3,7 @@ import { go } from '../lib/router';
 import { useScrollLock, useTheme } from '../lib/hooks';
 import type { PublicStats } from '../lib/analytics';
 import { useContent, useLang, useT } from '../i18n';
+import { ALIASES } from '../data/aliases';
 import { MoonIcon, SearchIcon, SunIcon } from './Icons';
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -101,6 +102,12 @@ export function Header({ onSearch }: { onSearch: () => void }) {
           </button>
         </div>
       </div>
+      <nav className="tabs" aria-label={t('nav.aria')}>
+        {link('atlas', t('nav.atlas'))}
+        {link('program', t('nav.program'))}
+        {link('science', t('nav.science'))}
+        <button type="button" onClick={onSearch}>{t('search.button')}</button>
+      </nav>
     </header>
   );
 }
@@ -143,11 +150,11 @@ export function Footer({ stats }: { stats: PublicStats | null }) {
 type Kind = 'Muscle' | 'Exercise' | 'Group';
 type Hit = { kind: Kind; label: string; sub: string; path: string; key: string };
 
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = (s: string) => s.replaceAll('\u00a0', ' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export function SearchPalette({ onClose }: { onClose: () => void }) {
   const t = useT();
-  const { MUSCLES, EXERCISES, GROUPS } = useContent();
+  const { MUSCLES, EXERCISES, GROUPS, lang } = useContent();
   const [q, setQ] = useState('');
   const [idx, setIdx] = useState(0);
   useScrollLock(true);
@@ -155,11 +162,11 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
   const index = useMemo<Hit[]>(
     () =>
       [
-        ...MUSCLES.map((m): Omit<Hit, 'key'> => ({ kind: 'Muscle', label: m.name, sub: m.latin, path: `muscle/${m.id}` })),
+        ...MUSCLES.map((m): Omit<Hit, 'key'> => ({ kind: 'Muscle', label: m.name, sub: m.sub && lang === 'cs' ? m.sub : m.latin, path: `muscle/${m.id}` })),
         ...EXERCISES.map((e): Omit<Hit, 'key'> => ({ kind: 'Exercise', label: e.name, sub: e.equipment, path: `exercise/${e.id}` })),
         ...GROUPS.map((g): Omit<Hit, 'key'> => ({ kind: 'Group', label: g.name, sub: g.tagline, path: `group/${g.id}` })),
-      ].map((h) => ({ ...h, key: `${norm(h.label)}\u0000${norm(h.sub)}` })),
-    [MUSCLES, EXERCISES, GROUPS],
+      ].map((h) => ({ ...h, key: [h.label, h.sub, ALIASES[h.path.split('/')[1]] ?? ''].map(norm).join('\u0000') })),
+    [MUSCLES, EXERCISES, GROUPS, lang],
   );
 
   const hits = useMemo(() => {
@@ -167,8 +174,8 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
     if (!n) return index.filter((h) => h.kind !== 'Exercise').slice(0, 10);
     return index
       .map((h) => {
-        const [l, s] = h.key.split('\u0000');
-        const score = l.startsWith(n) ? 3 : l.includes(n) ? 2 : s.includes(n) ? 1 : 0;
+        const [l, s, a] = h.key.split('\u0000');
+        const score = l.startsWith(n) ? 4 : l.includes(n) ? 3 : ` ${a}`.includes(` ${n}`) ? 2 : s.includes(n) || a.includes(n) ? 1 : 0;
         return { h, score };
       })
       .filter((x) => x.score > 0)

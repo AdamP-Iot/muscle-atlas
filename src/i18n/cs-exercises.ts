@@ -42,7 +42,7 @@ export const CS_EXERCISES: Record<(typeof EXERCISE_IDS)[number], ExerciseText> =
     why: 'Těžký horizontální tah na celá horní záda. Předklon navíc staticky zatíží vzpřimovače páteře.',
   },
   'cable-row': {
-    name: 'Jednoruční / úzké přítahy spodní kladky',
+    name: 'Přítahy spodní kladky',
     equipment: 'Kladka',
     motion: 'Zapažení: loket jde těsně podél těla dozadu k boku.',
     setup: ['Chodidla opři o plošinu, kolena mírně pokrč.', 'Vezmi úzké držadlo dlaněmi k sobě nebo jednoruční držadlo.'],
@@ -52,7 +52,7 @@ export const CS_EXERCISES: Record<(typeof EXERCISE_IDS)[number], ExerciseText> =
     why: 'Úzký neutrální úchop drží loket u těla, takže tah jde po směru vláken širokého svalu zádového. Jednoruční varianta přidá ještě větší rozsah.',
   },
   'face-pull': {
-    name: 'Přítahy lana k obličeji',
+    name: 'Přítahy lana k obličeji (face pull)',
     equipment: 'Kladka + lano',
     motion: 'Horizontální abdukce a zevní rotace: ruce jdou dozadu a nahoru vedle uší.',
     setup: ['Kladka ve výšce čela.', 'Lano chyť nadhmatem, nebo tak, aby palce mířily dozadu.'],
@@ -72,7 +72,7 @@ export const CS_EXERCISES: Record<(typeof EXERCISE_IDS)[number], ExerciseText> =
     why: 'S jednoručkami jdou ramena rovně nahoru a nepřekáží osa. Vlákna horního trapézu vedou hlavně do strany ke klíční kosti, takže dobrá varianta je i krčení s pažemi asi 30° od těla.',
   },
   'bayesian-curl': {
-    name: 'Bayesiánský bicepsový zdvih na kladce',
+    name: 'Bicepsový zdvih zády ke kladce',
     equipment: 'Spodní kladka',
     motion: 'Flexe lokte s paží za tělem.',
     setup: ['Stoupni si zády ke spodní kladce, jednu nohu dej dopředu.', 'Paži nech nataženou za tělem.'],
@@ -113,7 +113,7 @@ export const CS_EXERCISES: Record<(typeof EXERCISE_IDS)[number], ExerciseText> =
   },
 
   'hex-bar-deadlift': {
-    name: 'Mrtvý tah / dřep s hex osou',
+    name: 'Mrtvý tah s hex osou',
     equipment: 'Hex (trap) osa',
     motion: 'Propnutí kolen a kyčlí zároveň (něco mezi dřepem a mrtvým tahem).',
     setup: ['Stoupni si doprostřed osy, chodidla na šířku boků.', 'Sedni si k madlům, boky níž než u klasického mrtvého tahu.', 'Hrudník vypnutý, paže natažené, páteř neutrální.'],
@@ -131,6 +131,16 @@ export const CS_EXERCISES: Record<(typeof EXERCISE_IDS)[number], ExerciseText> =
     cues: ['Boky dozadu, ne dolů', 'Holeně svisle', 'Osa klouže po nohou'],
     mistakes: ['Dřepování místo předklonu', 'Kulatá záda kvůli většímu rozsahu', 'Osa daleko od nohou'],
     why: 'Pořádně zatíží hamstringy a hýždě v protažení.',
+  },
+  'leg-press': {
+    name: 'Leg press',
+    equipment: 'Stroj',
+    motion: 'Extenze kolene a kyčle proti saním, záda jsou opřená.',
+    setup: ['Chodidla na šířku ramen doprostřed plošiny.', 'Zadek a bedra opři o sedačku.', 'Drž se madel.'],
+    steps: ['Vytlač saně nahoru a uvolni pojistky.', 'Pomalu spouštěj, dokud nemáš kolena pokrčená asi na 90° nebo o kousek víc.', 'Zastav dřív, než se ti bedra odlepí od opěrky.', 'Tlač celým chodidlem, dokud nejsou nohy skoro natažené.'],
+    cues: ['Celé chodidlo na plošině', 'Kolena jdou za špičkami'],
+    mistakes: ['Bedra odlepená od opěrky', 'Obrovská váha a pár centimetrů pohybu', 'Prudké propnutí kolen'],
+    why: 'Kvadricepsy dostanou těžké série a bedra si odpočinou, ta už unaví hex osa a rumunský mrtvý tah.',
   },
   'leg-extension': {
     name: 'Předkopávání na stroji',
@@ -203,7 +213,7 @@ export const CS_EXERCISES: Record<(typeof EXERCISE_IDS)[number], ExerciseText> =
     why: 'Stroj je stabilní, takže se s ním dá bezpečně jít blízko k selhání.',
   },
   'lateral-raise': {
-    name: 'Upažování (kladka / stroj)',
+    name: 'Upažování na kladce nebo stroji',
     equipment: 'Kladka, stroj nebo jednoručky',
     motion: 'Upažení: paže se zvedá do strany.',
     setup: ['Mírný předklon, lokty trochu pokrčené.', 'Když to jde, veď kladku zpoza těla.'],
@@ -254,7 +264,7 @@ export const CS_EXERCISES: Record<(typeof EXERCISE_IDS)[number], ExerciseText> =
     why: 'Zatíží prsa i v protažení a triceps tě u toho neomezuje.',
   },
   dips: {
-    name: 'Kliky na bradlech (volitelně)',
+    name: 'Kliky na bradlech',
     equipment: 'Bradla',
     motion: 'Předpažení ze zapažení a extenze lokte.',
     reps: 'max (1–2 opakování před selháním)',

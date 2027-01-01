@@ -1,9 +1,4 @@
-"""Draws the pictures of worked muscles with Blender's path tracer.
-
-    pip install bpy numpy pillow
-    npx tsx tools/pictures.ts > jobs.json
-    python tools/pictures.py body.raw.glb jobs.json public/model
-"""
+"""Draws the pictures of worked muscles with Blender's path tracer."""
 import json
 import math
 import re
